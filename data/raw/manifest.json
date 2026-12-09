@@ -1,0 +1,123 @@
+{
+  "schema_version": 2,
+  "project": "ReguLens",
+  "documents": [
+    {
+      "celex": "02024R1689-20260727",
+      "original_celex": "32024R1689",
+      "regulation": "Regulation (EU) 2024/1689",
+      "language": "de",
+      "accept_language": "deu",
+      "language_version": "001.002",
+      "consolidation_start_date": "2026-07-27",
+      "formex_consleg_date": "20260929",
+      "formex_last_modified_date": "20260929",
+      "formex_prod_seq": "001.002.0",
+      "publication_date": "2024-07-12",
+      "downloaded_at_utc": "2026-12-09T03:42:43.428671+00:00",
+      "request_url": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0003.01/zip",
+      "http_status": 200,
+      "content_type": "application/zip;charset=UTF-8",
+      "retrieval_method": "CELLAR content negotiation: Accept application/zip;mtype=fmx4",
+      "format": "FMX4 ZIP with Formex XML",
+      "validation": {
+        "zip_integrity": "PASS",
+        "xml_file_count": 2,
+        "document_language": "DE",
+        "root": "CONS.ACT",
+        "consleg_ref": "2024R1689",
+        "consleg_date": "20260929",
+        "date_last_mod": "20260929",
+        "prod_seq": "001.002.0",
+        "start_date": "20260727",
+        "original_celex": "32024R1689",
+        "regulation_title_found": true,
+        "title_check": "PASS"
+      },
+      "files": [
+        {
+          "path": "data/raw/de/Regulation_EU_2024_1689_DE_02024R1689-20260727_001.002.fmx4.zip",
+          "size_bytes": 123115,
+          "sha256": "3e7d21321a07183326a3c77365488f714c02f767eaaca9e775d8480515dee657"
+        },
+        {
+          "path": "data/raw/de/formex/CL2024R1689DE0010020.0001.doc.xml",
+          "size_bytes": 1560,
+          "sha256": "011d113dcb9a5039772a4cdd747fe92ee6e4a0daf3f33574bf293a99d7879bf8"
+        },
+        {
+          "path": "data/raw/de/formex/CL2024R1689DE0010020.0001.xml",
+          "size_bytes": 579623,
+          "sha256": "9e0e9eee5a0b876679f08315a8a1007dd6ea952caa50b59bc91c51bb6ccddaa0"
+        }
+      ]
+    },
+    {
+      "celex": "02024R1689-20260727",
+      "original_celex": "32024R1689",
+      "regulation": "Regulation (EU) 2024/1689",
+      "language": "en",
+      "accept_language": "eng",
+      "language_version": "001.001",
+      "consolidation_start_date": "2026-07-27",
+      "formex_consleg_date": "20260715",
+      "formex_last_modified_date": "20260724",
+      "formex_prod_seq": "001.001.0",
+      "publication_date": "2024-07-12",
+      "downloaded_at_utc": "2026-12-09T03:42:47.052509+00:00",
+      "request_url": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "http_status": 200,
+      "content_type": "application/zip;charset=UTF-8",
+      "retrieval_method": "CELLAR content negotiation: Accept application/zip;mtype=fmx4",
+      "format": "FMX4 ZIP with Formex XML",
+      "validation": {
+        "zip_integrity": "PASS",
+        "xml_file_count": 2,
+        "document_language": "EN",
+        "root": "CONS.ACT",
+        "consleg_ref": "2024R1689",
+        "consleg_date": "20260715",
+        "date_last_mod": "20260724",
+        "prod_seq": "001.001.0",
+        "start_date": "20260727",
+        "original_celex": "32024R1689",
+        "regulation_title_found": true,
+        "title_check": "PASS"
+      },
+      "files": [
+        {
+          "path": "data/raw/en/Regulation_EU_2024_1689_EN_02024R1689-20260727_001.001.fmx4.zip",
+          "size_bytes": 107868,
+          "sha256": "655c4c6c957d1484426e1eb859a4fc65ad58978c1edd4d3a936fee87e4bf153b"
+        },
+        {
+          "path": "data/raw/en/formex/CL2024R1689EN0010010.0001.doc.xml",
+          "size_bytes": 1496,
+          "sha256": "6e9ad69c9dc5afabbe9705021c0617630ee65c949cc4f051a7f273abf97a449b"
+        },
+        {
+          "path": "data/raw/en/formex/CL2024R1689EN0010010.0001.xml",
+          "size_bytes": 530289,
+          "sha256": "dfeac37ec03557cfe751427429c6314c11792f88bf654a381484e5c7239f7893"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "download_run_at_utc": "2026-12-09T03:07:40.787605+00:00",
+  "pinned_version": {
+    "celex": "02024R1689-20260727",
+    "original_celex": "32024R1689",
+    "consolidated_date": "2026-07-27",
+    "language_version_labels": {
+      "de": "001.002",
+      "en": "001.001"
+    },
+    "note": "Language-specific EUR-Lex version labels: DE 001.002 (includes the 29-09-2026 German-only corrigendum); EN 001.001 (corrigendum does not concern English). Re-check EUR-Lex before future refreshes."
+  },
+  "last_download_run_at_utc": "2026-12-09T03:42:41.086376+00:00",
+  "source_policy": "Official EUR-Lex/CELLAR only; no third-party legal datasets.",
+  "target_celex": "02024R1689-20260727"
+}
