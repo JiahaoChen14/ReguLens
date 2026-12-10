@@ -1,0 +1,1 @@
+Identify intent, whether the EU AI Act corpus is needed, whether distinct legal issues must be answered, and whether the question needs cross-provision analysis. A relevant but potentially unanswered legal question still needs retrieval. Greeting or unrelated task does not.

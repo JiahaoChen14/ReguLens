@@ -1,0 +1,2 @@
+# Optional and only needed for the generation judge.
+ragas==0.4.4

@@ -1,0 +1,25 @@
+[qdrant]
+url = "http://127.0.0.1:6333"
+collection = "regulens_eu_ai_act"
+timeout_seconds = 30
+
+[index]
+directory = "data/retrieval"
+
+[embedding]
+path = 'G:\AI\models\ReguLens\bge-m3'
+name = "BAAI/bge-m3"
+batch_size = 8
+max_length = 1024
+
+[reranker]
+path = 'G:\AI\models\ReguLens\bge-reranker-v2-m3'
+name = "BAAI/bge-reranker-v2-m3"
+batch_size = 4
+max_length = 1024
+
+[ranking]
+dense_top_k = 20
+bm25_top_k = 20
+rrf_k = 60
+top_k = 5

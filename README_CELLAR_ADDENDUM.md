@@ -1,3 +1,5 @@
+> 历史记录。本文的德语、双语方案、测试结果及后续开发建议均属于当时的实现。当前范围以 README.md、AGENTS.md 和英文知识库报告为准。
+
 ## Official CELLAR Formex retrieval (verified locally)
 
 The EUR-Lex XML Notice web endpoint returned HTTP 202 with an empty body for both languages in the user's environment. The official Publications Office CELLAR content-negotiation endpoint worked.

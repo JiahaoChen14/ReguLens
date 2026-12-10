@@ -2,7 +2,7 @@
 name = "ReguLens"
 stage = "01"
 default_language = "en"
-supported_languages = ["de", "en"]
+supported_languages = ["en"]
 
 [legal_source]
 provider = "EUR-Lex"
@@ -12,10 +12,7 @@ regulation = "Regulation (EU) 2024/1689"
 publication_date = "2024-07-12"
 consolidated_date = "2026-07-27"
 
-# The version label is language-specific because the 29 September 2026
-# corrigendum concerns the German text, not the English text.
 [legal_source.language_versions]
-de = "001.002"
 en = "001.001"
 
 [download]

@@ -149,7 +149,7 @@ def main() -> int:
     }
 
     errors = []
-    for language in ("de", "en"):
+    for language in settings["project"]["supported_languages"]:
         if language not in docs:
             errors.append(f"{language}: no matching document record in manifest")
             continue
@@ -159,7 +159,8 @@ def main() -> int:
         else:
             print(f"Official Formex {language.upper()}: FAIL")
 
-    if manifest.get("failures"):
+    if any(record.get("language") in settings["project"]["supported_languages"]
+           for record in manifest.get("failures", [])):
         print("Manifest failures:", len(manifest["failures"]))
         errors.append("manifest contains failed download records")
 

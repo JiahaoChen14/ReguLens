@@ -119,5 +119,293 @@
   },
   "last_download_run_at_utc": "2026-12-09T03:42:41.086376+00:00",
   "source_policy": "Official EUR-Lex/CELLAR only; no third-party legal datasets.",
-  "target_celex": "02024R1689-20260727"
+  "target_celex": "02024R1689-20260727",
+  "original_documents": [
+    {
+      "celex": "32024R1689",
+      "original_celex": "32024R1689",
+      "language": "de",
+      "accept_language": "deu",
+      "language_version": "OJ-2024-07-12",
+      "document_kind": "original",
+      "publication_date": "2024-07-12",
+      "format": "Formex XML (FMX4 ZIP)",
+      "http_status": 200,
+      "content_type": "application/zip",
+      "request_url": "https://publications.europa.eu/resource/celex/32024R1689",
+      "source_url": "http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0004.02/zip",
+      "downloaded_at_utc": "2026-12-09T07:46:37+00:00",
+      "download_time_source": "HTTP Date",
+      "retrieval_method": "CELLAR content negotiation",
+      "files": [
+        {
+          "path": "data/raw/de/original/original_deu.zip",
+          "sha256": "8140ec42324d2a2d0061fb82d945412de5908422162183a52364b9fa9afc25c7",
+          "size_bytes": 195495,
+          "role": "archive"
+        },
+        {
+          "path": "data/raw/de/original/original_deu.headers",
+          "sha256": "ff2ebef1ad87111d283450d7bc48d3561c0cd0ad49f3e2c78fd03ee520ca1dd4",
+          "size_bytes": 565,
+          "role": "http_headers"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.000101.fmx.xml",
+          "sha256": "51dd4f41baa857e5be7a3cf13939b4c48eedba32c08cbaeac7f2a8bd91a1d05f",
+          "size_bytes": 725170,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.012401.fmx.xml",
+          "sha256": "4aeb7da5fa5a43c3cb72746565d9599b75cce3e206143660fb4389f030a33564",
+          "size_bytes": 10297,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.012601.fmx.xml",
+          "sha256": "b5613c12a4d129965f556835126b3188c7b55775360a3a16662cb8ef7fea8d3b",
+          "size_bytes": 2085,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.012701.fmx.xml",
+          "sha256": "aee6ff8cc99e544c25e2574ea001605954fda1ee5b2a0290f5ab6689ab13532c",
+          "size_bytes": 11461,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.013001.fmx.xml",
+          "sha256": "2b7bd0f358c7046fc431baa17f19e2b2050ffa5913012f5524884c7c076fe4c1",
+          "size_bytes": 8452,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.013201.fmx.xml",
+          "sha256": "e5bea7d4e7d686819de31897cdcdc27f2a0bb4bb77d2169f9f829a2400b174a0",
+          "size_bytes": 2747,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.013301.fmx.xml",
+          "sha256": "3d803e8370ba8cb4f77bf2fa58baaf3f3bb9b9566433a6e7a34bf52ad1d83fc3",
+          "size_bytes": 1752,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.013401.fmx.xml",
+          "sha256": "3dd9dbac6e58c4cfdb7ecc9254aa0516e6ad51fb1528038dbfb2e3079f4324db",
+          "size_bytes": 10736,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.013601.fmx.xml",
+          "sha256": "a57f36e50fbed47ea65bf15470c5b966dff4307634cb19e5b1408379de176b25",
+          "size_bytes": 6492,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.013801.fmx.xml",
+          "sha256": "ad94bc5661fe3ff88ab2a8d48fd28f299d0f10abb5909f18db87d6f49950f0f5",
+          "size_bytes": 1993,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.013901.fmx.xml",
+          "sha256": "554b571891fbdb8fbbf2f08f2894cb23ba5ba389a19e8da6a90e77bd9b3d8a05",
+          "size_bytes": 9142,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.014101.fmx.xml",
+          "sha256": "89ba2ecbc92177a4055a019bef4be47f7131e09129432bcc2773449c53ea9c79",
+          "size_bytes": 5267,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.014301.fmx.xml",
+          "sha256": "0e77504dcb9d31700d5c95379f4597cca58501d0bdb0e8cb6c1b47548ddb761e",
+          "size_bytes": 3262,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.014401.fmx.xml",
+          "sha256": "e16e69fdaa51bab817f49300cbbffb5123f073e9e38612f9687dcd2004981d64",
+          "size_bytes": 2910,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.doc.fmx.xml",
+          "sha256": "77018b33d37b199f734de901aeeb66027ec462a07f07d95087f662fd6ca5cc96",
+          "size_bytes": 4997,
+          "role": "metadata_xml"
+        },
+        {
+          "path": "data/raw/de/original/L_202401689DE.toc.fmx.xml",
+          "sha256": "f137231cd4d115f3f8c7c8060561d5d49df635d2e671a0a70a2160fc0f80bba6",
+          "size_bytes": 1011,
+          "role": "metadata_xml"
+        }
+      ],
+      "legal_files": [
+        "data/raw/de/original/L_202401689DE.000101.fmx.xml",
+        "data/raw/de/original/L_202401689DE.012401.fmx.xml",
+        "data/raw/de/original/L_202401689DE.012601.fmx.xml",
+        "data/raw/de/original/L_202401689DE.012701.fmx.xml",
+        "data/raw/de/original/L_202401689DE.013001.fmx.xml",
+        "data/raw/de/original/L_202401689DE.013201.fmx.xml",
+        "data/raw/de/original/L_202401689DE.013301.fmx.xml",
+        "data/raw/de/original/L_202401689DE.013401.fmx.xml",
+        "data/raw/de/original/L_202401689DE.013601.fmx.xml",
+        "data/raw/de/original/L_202401689DE.013801.fmx.xml",
+        "data/raw/de/original/L_202401689DE.013901.fmx.xml",
+        "data/raw/de/original/L_202401689DE.014101.fmx.xml",
+        "data/raw/de/original/L_202401689DE.014301.fmx.xml",
+        "data/raw/de/original/L_202401689DE.014401.fmx.xml"
+      ]
+    },
+    {
+      "celex": "32024R1689",
+      "original_celex": "32024R1689",
+      "language": "en",
+      "accept_language": "eng",
+      "language_version": "OJ-2024-07-12",
+      "document_kind": "original",
+      "publication_date": "2024-07-12",
+      "format": "Formex XML (FMX4 ZIP)",
+      "http_status": 200,
+      "content_type": "application/zip",
+      "request_url": "https://publications.europa.eu/resource/celex/32024R1689",
+      "source_url": "http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.02/zip",
+      "downloaded_at_utc": "2026-12-09T07:46:41+00:00",
+      "download_time_source": "HTTP Date",
+      "retrieval_method": "CELLAR content negotiation",
+      "files": [
+        {
+          "path": "data/raw/en/original/original_eng.zip",
+          "sha256": "e8625a71f3895c72ed7244465f5222b9f25ea12d71f1a094369aef6ef456fc38",
+          "size_bytes": 171490,
+          "role": "archive"
+        },
+        {
+          "path": "data/raw/en/original/original_eng.headers",
+          "sha256": "b40c2b0529d148fc2ef5caf5c64e8041b2692b20c02ebf03b8b8d0182b44bbd8",
+          "size_bytes": 565,
+          "role": "http_headers"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.000101.fmx.xml",
+          "sha256": "3b94995b6a7d32cb9f66e8c3fe3a028027cd9160d973ab841e578db75169c6b7",
+          "size_bytes": 653873,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.012401.fmx.xml",
+          "sha256": "004550c476489ea8c045afcd5de680a9b4f8d3e85e8f885caca4fef86490c7cd",
+          "size_bytes": 9799,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.012601.fmx.xml",
+          "sha256": "6f34046edd14023a317be34477b160aca9f6562695123b7a0174ac7bfcc1f4a7",
+          "size_bytes": 2024,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.012701.fmx.xml",
+          "sha256": "0628d332c8aaadc485e676dddf694f2b400af8640e1ef87cc6f681ec28ac31fd",
+          "size_bytes": 9933,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.013001.fmx.xml",
+          "sha256": "9a73a229a1f08f57de017cad88881d267bc3a6558dfe9971c8c7ed2603dbd1f2",
+          "size_bytes": 7873,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.013201.fmx.xml",
+          "sha256": "36cac9116b0d11ec2cfc568a2c49c2323456ad7dbad1e1e4c6b6d637c5878cdc",
+          "size_bytes": 2653,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.013301.fmx.xml",
+          "sha256": "78aa7c0d30585bb7e0df2048d0491a7d1dc24ced8eeafaf13cfe2aa78d8b69bc",
+          "size_bytes": 1696,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.013401.fmx.xml",
+          "sha256": "097e966d975e4d4a56c8b4b52fe2d2cd1e44e92cb808db3ecc87fb372f6423bc",
+          "size_bytes": 10184,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.013601.fmx.xml",
+          "sha256": "ac9d5590b378d9b537df51b897fe05813f5394af87f54e0fd26531dffa1d76bc",
+          "size_bytes": 6334,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.013801.fmx.xml",
+          "sha256": "d9011fb93ffd18b72f4944702bd4a337ed6b1216126ccf7ebbb67e0a8465ec5b",
+          "size_bytes": 1994,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.013901.fmx.xml",
+          "sha256": "96242d73390003a6d2816ddbef931c921a8a3e2d47a104c8163e7ef19702cc1a",
+          "size_bytes": 8768,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.014101.fmx.xml",
+          "sha256": "1c7c1e2c6678a031f4dc04bc68aea5ca69d56fdef5ba93e911080e78bb87b5de",
+          "size_bytes": 4865,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.014301.fmx.xml",
+          "sha256": "ad3421579f5e3b1f1f637889f7c7b387cb514dd223452c4287e01d63c223a59d",
+          "size_bytes": 3049,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.014401.fmx.xml",
+          "sha256": "233a59d55bf046f79316f41f28eddad9a25144ae4ef1b08b9f0f22510987f6ee",
+          "size_bytes": 2719,
+          "role": "legal_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.doc.fmx.xml",
+          "sha256": "bde6e534b554e3316866e6f2dc42e5552d6ba243257bb3b0789f54f6207e7cdb",
+          "size_bytes": 4941,
+          "role": "metadata_xml"
+        },
+        {
+          "path": "data/raw/en/original/L_202401689EN.toc.fmx.xml",
+          "sha256": "eb25aec989b4523e3496e81fea4d803db6d631ca980c0402e11a9355ad9eff65",
+          "size_bytes": 1013,
+          "role": "metadata_xml"
+        }
+      ],
+      "legal_files": [
+        "data/raw/en/original/L_202401689EN.000101.fmx.xml",
+        "data/raw/en/original/L_202401689EN.012401.fmx.xml",
+        "data/raw/en/original/L_202401689EN.012601.fmx.xml",
+        "data/raw/en/original/L_202401689EN.012701.fmx.xml",
+        "data/raw/en/original/L_202401689EN.013001.fmx.xml",
+        "data/raw/en/original/L_202401689EN.013201.fmx.xml",
+        "data/raw/en/original/L_202401689EN.013301.fmx.xml",
+        "data/raw/en/original/L_202401689EN.013401.fmx.xml",
+        "data/raw/en/original/L_202401689EN.013601.fmx.xml",
+        "data/raw/en/original/L_202401689EN.013801.fmx.xml",
+        "data/raw/en/original/L_202401689EN.013901.fmx.xml",
+        "data/raw/en/original/L_202401689EN.014101.fmx.xml",
+        "data/raw/en/original/L_202401689EN.014301.fmx.xml",
+        "data/raw/en/original/L_202401689EN.014401.fmx.xml"
+      ]
+    }
+  ]
 }

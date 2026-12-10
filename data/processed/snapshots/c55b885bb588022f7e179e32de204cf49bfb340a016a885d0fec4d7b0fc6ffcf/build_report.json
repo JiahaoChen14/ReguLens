@@ -1,0 +1,475 @@
+{
+  "build_id": "c55b885bb588022f7e179e32de204cf49bfb340a016a885d0fec4d7b0fc6ffcf",
+  "built_at_utc": "2026-12-09T07:58:58.553655+00:00",
+  "chunk_schema_version": "2.1.0",
+  "input_hashes": {
+    "data/raw/de/Regulation_EU_2024_1689_DE_02024R1689-20260727_001.002.fmx4.zip": "3e7d21321a07183326a3c77365488f714c02f767eaaca9e775d8480515dee657",
+    "data/raw/de/formex/CL2024R1689DE0010020.0001.doc.xml": "011d113dcb9a5039772a4cdd747fe92ee6e4a0daf3f33574bf293a99d7879bf8",
+    "data/raw/de/formex/CL2024R1689DE0010020.0001.xml": "9e0e9eee5a0b876679f08315a8a1007dd6ea952caa50b59bc91c51bb6ccddaa0",
+    "data/raw/en/Regulation_EU_2024_1689_EN_02024R1689-20260727_001.001.fmx4.zip": "655c4c6c957d1484426e1eb859a4fc65ad58978c1edd4d3a936fee87e4bf153b",
+    "data/raw/en/formex/CL2024R1689EN0010010.0001.doc.xml": "6e9ad69c9dc5afabbe9705021c0617630ee65c949cc4f051a7f273abf97a449b",
+    "data/raw/en/formex/CL2024R1689EN0010010.0001.xml": "dfeac37ec03557cfe751427429c6314c11792f88bf654a381484e5c7239f7893",
+    "data/raw/de/original/original_deu.zip": "8140ec42324d2a2d0061fb82d945412de5908422162183a52364b9fa9afc25c7",
+    "data/raw/de/original/original_deu.headers": "ff2ebef1ad87111d283450d7bc48d3561c0cd0ad49f3e2c78fd03ee520ca1dd4",
+    "data/raw/de/original/L_202401689DE.000101.fmx.xml": "51dd4f41baa857e5be7a3cf13939b4c48eedba32c08cbaeac7f2a8bd91a1d05f",
+    "data/raw/de/original/L_202401689DE.012401.fmx.xml": "4aeb7da5fa5a43c3cb72746565d9599b75cce3e206143660fb4389f030a33564",
+    "data/raw/de/original/L_202401689DE.012601.fmx.xml": "b5613c12a4d129965f556835126b3188c7b55775360a3a16662cb8ef7fea8d3b",
+    "data/raw/de/original/L_202401689DE.012701.fmx.xml": "aee6ff8cc99e544c25e2574ea001605954fda1ee5b2a0290f5ab6689ab13532c",
+    "data/raw/de/original/L_202401689DE.013001.fmx.xml": "2b7bd0f358c7046fc431baa17f19e2b2050ffa5913012f5524884c7c076fe4c1",
+    "data/raw/de/original/L_202401689DE.013201.fmx.xml": "e5bea7d4e7d686819de31897cdcdc27f2a0bb4bb77d2169f9f829a2400b174a0",
+    "data/raw/de/original/L_202401689DE.013301.fmx.xml": "3d803e8370ba8cb4f77bf2fa58baaf3f3bb9b9566433a6e7a34bf52ad1d83fc3",
+    "data/raw/de/original/L_202401689DE.013401.fmx.xml": "3dd9dbac6e58c4cfdb7ecc9254aa0516e6ad51fb1528038dbfb2e3079f4324db",
+    "data/raw/de/original/L_202401689DE.013601.fmx.xml": "a57f36e50fbed47ea65bf15470c5b966dff4307634cb19e5b1408379de176b25",
+    "data/raw/de/original/L_202401689DE.013801.fmx.xml": "ad94bc5661fe3ff88ab2a8d48fd28f299d0f10abb5909f18db87d6f49950f0f5",
+    "data/raw/de/original/L_202401689DE.013901.fmx.xml": "554b571891fbdb8fbbf2f08f2894cb23ba5ba389a19e8da6a90e77bd9b3d8a05",
+    "data/raw/de/original/L_202401689DE.014101.fmx.xml": "89ba2ecbc92177a4055a019bef4be47f7131e09129432bcc2773449c53ea9c79",
+    "data/raw/de/original/L_202401689DE.014301.fmx.xml": "0e77504dcb9d31700d5c95379f4597cca58501d0bdb0e8cb6c1b47548ddb761e",
+    "data/raw/de/original/L_202401689DE.014401.fmx.xml": "e16e69fdaa51bab817f49300cbbffb5123f073e9e38612f9687dcd2004981d64",
+    "data/raw/de/original/L_202401689DE.doc.fmx.xml": "77018b33d37b199f734de901aeeb66027ec462a07f07d95087f662fd6ca5cc96",
+    "data/raw/de/original/L_202401689DE.toc.fmx.xml": "f137231cd4d115f3f8c7c8060561d5d49df635d2e671a0a70a2160fc0f80bba6",
+    "data/raw/en/original/original_eng.zip": "e8625a71f3895c72ed7244465f5222b9f25ea12d71f1a094369aef6ef456fc38",
+    "data/raw/en/original/original_eng.headers": "b40c2b0529d148fc2ef5caf5c64e8041b2692b20c02ebf03b8b8d0182b44bbd8",
+    "data/raw/en/original/L_202401689EN.000101.fmx.xml": "3b94995b6a7d32cb9f66e8c3fe3a028027cd9160d973ab841e578db75169c6b7",
+    "data/raw/en/original/L_202401689EN.012401.fmx.xml": "004550c476489ea8c045afcd5de680a9b4f8d3e85e8f885caca4fef86490c7cd",
+    "data/raw/en/original/L_202401689EN.012601.fmx.xml": "6f34046edd14023a317be34477b160aca9f6562695123b7a0174ac7bfcc1f4a7",
+    "data/raw/en/original/L_202401689EN.012701.fmx.xml": "0628d332c8aaadc485e676dddf694f2b400af8640e1ef87cc6f681ec28ac31fd",
+    "data/raw/en/original/L_202401689EN.013001.fmx.xml": "9a73a229a1f08f57de017cad88881d267bc3a6558dfe9971c8c7ed2603dbd1f2",
+    "data/raw/en/original/L_202401689EN.013201.fmx.xml": "36cac9116b0d11ec2cfc568a2c49c2323456ad7dbad1e1e4c6b6d637c5878cdc",
+    "data/raw/en/original/L_202401689EN.013301.fmx.xml": "78aa7c0d30585bb7e0df2048d0491a7d1dc24ced8eeafaf13cfe2aa78d8b69bc",
+    "data/raw/en/original/L_202401689EN.013401.fmx.xml": "097e966d975e4d4a56c8b4b52fe2d2cd1e44e92cb808db3ecc87fb372f6423bc",
+    "data/raw/en/original/L_202401689EN.013601.fmx.xml": "ac9d5590b378d9b537df51b897fe05813f5394af87f54e0fd26531dffa1d76bc",
+    "data/raw/en/original/L_202401689EN.013801.fmx.xml": "d9011fb93ffd18b72f4944702bd4a337ed6b1216126ccf7ebbb67e0a8465ec5b",
+    "data/raw/en/original/L_202401689EN.013901.fmx.xml": "96242d73390003a6d2816ddbef931c921a8a3e2d47a104c8163e7ef19702cc1a",
+    "data/raw/en/original/L_202401689EN.014101.fmx.xml": "1c7c1e2c6678a031f4dc04bc68aea5ca69d56fdef5ba93e911080e78bb87b5de",
+    "data/raw/en/original/L_202401689EN.014301.fmx.xml": "ad3421579f5e3b1f1f637889f7c7b387cb514dd223452c4287e01d63c223a59d",
+    "data/raw/en/original/L_202401689EN.014401.fmx.xml": "233a59d55bf046f79316f41f28eddad9a25144ae4ef1b08b9f0f22510987f6ee",
+    "data/raw/en/original/L_202401689EN.doc.fmx.xml": "bde6e534b554e3316866e6f2dc42e5552d6ba243257bb3b0789f54f6207e7cdb",
+    "data/raw/en/original/L_202401689EN.toc.fmx.xml": "eb25aec989b4523e3496e81fea4d803db6d631ca980c0402e11a9355ad9eff65"
+  },
+  "manifest_sha256": "79d1ccc8ebe8daceda6da49c7812cee03e9d7fcaf9651ef3923b9749ed5ffae0",
+  "statistics": {
+    "raw_file_count": 42,
+    "documents": [
+      {
+        "celex": "02024R1689-20260727",
+        "language": "de",
+        "version": "001.002.0",
+        "legal_nodes": 2514,
+        "node_types": {
+          "document": 1,
+          "metadata": 4,
+          "heading": 73,
+          "preamble": 1,
+          "introduction": 1,
+          "enacting_formula": 1,
+          "enacting_terms": 1,
+          "chapter": 13,
+          "article": 119,
+          "paragraph": 562,
+          "subparagraph": 680,
+          "text_block": 149,
+          "point": 539,
+          "definition": 68,
+          "subpoint": 127,
+          "section": 16,
+          "note": 11,
+          "quotation": 14,
+          "final": 1,
+          "annex": 14,
+          "annex_section": 29,
+          "table": 6,
+          "row": 28,
+          "cell": 56
+        },
+        "chunks": {
+          "count": 953,
+          "min": 9,
+          "max": 1799,
+          "mean": 440.62,
+          "median": 346,
+          "p90": 903,
+          "p95": 1138,
+          "above_soft": 0,
+          "above_hard": 0
+        },
+        "split_containers": 76,
+        "candidate_lengths": {
+          "count": 1027,
+          "min": 9,
+          "max": 8756,
+          "mean": 589.55,
+          "median": 356,
+          "p90": 1114,
+          "p95": 1741,
+          "above_soft": 47,
+          "above_hard": 22
+        },
+        "coverage": [
+          {
+            "source_file": "data/raw/de/formex/CL2024R1689DE0010020.0001.xml",
+            "text_runs": 3655,
+            "text_chars": 427617
+          }
+        ],
+        "raw_files": 3
+      },
+      {
+        "celex": "02024R1689-20260727",
+        "language": "en",
+        "version": "001.001.0",
+        "legal_nodes": 2514,
+        "node_types": {
+          "document": 1,
+          "metadata": 4,
+          "heading": 73,
+          "preamble": 1,
+          "introduction": 1,
+          "enacting_formula": 1,
+          "enacting_terms": 1,
+          "chapter": 13,
+          "article": 119,
+          "paragraph": 562,
+          "subparagraph": 680,
+          "text_block": 149,
+          "point": 539,
+          "definition": 68,
+          "subpoint": 127,
+          "section": 16,
+          "note": 11,
+          "quotation": 14,
+          "final": 1,
+          "annex": 14,
+          "annex_section": 29,
+          "table": 6,
+          "row": 28,
+          "cell": 56
+        },
+        "chunks": {
+          "count": 955,
+          "min": 5,
+          "max": 1749,
+          "mean": 400.8,
+          "median": 309,
+          "p90": 820,
+          "p95": 1071,
+          "above_soft": 0,
+          "above_hard": 0
+        },
+        "split_containers": 75,
+        "candidate_lengths": {
+          "count": 1029,
+          "min": 5,
+          "max": 7975,
+          "mean": 534.83,
+          "median": 322,
+          "p90": 1036,
+          "p95": 1713,
+          "above_soft": 45,
+          "above_hard": 16
+        },
+        "coverage": [
+          {
+            "source_file": "data/raw/en/formex/CL2024R1689EN0010010.0001.xml",
+            "text_runs": 3666,
+            "text_chars": 388571
+          }
+        ],
+        "raw_files": 3
+      },
+      {
+        "celex": "32024R1689",
+        "language": "de",
+        "version": "OJ-2024-07-12",
+        "legal_nodes": 2449,
+        "node_types": {
+          "document": 1,
+          "metadata": 14,
+          "heading": 62,
+          "preamble": 1,
+          "introduction": 1,
+          "text_block": 142,
+          "legal_bases": 1,
+          "legal_basis": 7,
+          "note": 66,
+          "whereas": 1,
+          "whereas_intro": 1,
+          "recital": 180,
+          "enacting_formula": 1,
+          "enacting_terms": 1,
+          "chapter": 13,
+          "article": 113,
+          "paragraph": 509,
+          "subparagraph": 598,
+          "point": 486,
+          "definition": 68,
+          "subpoint": 119,
+          "section": 16,
+          "quotation": 14,
+          "final": 1,
+          "signature": 1,
+          "annex": 13,
+          "annex_section": 19
+        },
+        "chunks": {
+          "count": 1043,
+          "min": 9,
+          "max": 5306,
+          "mean": 614.52,
+          "median": 390,
+          "p90": 1359,
+          "p95": 1759,
+          "above_soft": 46,
+          "above_hard": 18
+        },
+        "split_containers": 57,
+        "candidate_lengths": {
+          "count": 1098,
+          "min": 9,
+          "max": 8808,
+          "mean": 724.99,
+          "median": 408.0,
+          "p90": 1647,
+          "p95": 2583,
+          "above_soft": 84,
+          "above_hard": 37
+        },
+        "coverage": [
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.000101.fmx.xml",
+            "text_runs": 3386,
+            "text_chars": 597148
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.012401.fmx.xml",
+            "text_runs": 140,
+            "text_chars": 6321
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.012601.fmx.xml",
+            "text_runs": 35,
+            "text_chars": 923
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.012701.fmx.xml",
+            "text_runs": 84,
+            "text_chars": 8704
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.013001.fmx.xml",
+            "text_runs": 71,
+            "text_chars": 6280
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.013201.fmx.xml",
+            "text_runs": 35,
+            "text_chars": 1516
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.013301.fmx.xml",
+            "text_runs": 26,
+            "text_chars": 809
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.013401.fmx.xml",
+            "text_runs": 84,
+            "text_chars": 8322
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.013601.fmx.xml",
+            "text_runs": 78,
+            "text_chars": 4085
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.013801.fmx.xml",
+            "text_runs": 29,
+            "text_chars": 925
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.013901.fmx.xml",
+            "text_runs": 101,
+            "text_chars": 5715
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.014101.fmx.xml",
+            "text_runs": 56,
+            "text_chars": 3448
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.014301.fmx.xml",
+            "text_runs": 45,
+            "text_chars": 1748
+          },
+          {
+            "source_file": "data/raw/de/original/L_202401689DE.014401.fmx.xml",
+            "text_runs": 35,
+            "text_chars": 1696
+          }
+        ],
+        "raw_files": 18
+      },
+      {
+        "celex": "32024R1689",
+        "language": "en",
+        "version": "OJ-2024-07-12",
+        "legal_nodes": 2449,
+        "node_types": {
+          "document": 1,
+          "metadata": 14,
+          "heading": 62,
+          "preamble": 1,
+          "introduction": 1,
+          "text_block": 142,
+          "legal_bases": 1,
+          "legal_basis": 7,
+          "note": 66,
+          "whereas": 1,
+          "whereas_intro": 1,
+          "recital": 180,
+          "enacting_formula": 1,
+          "enacting_terms": 1,
+          "chapter": 13,
+          "article": 113,
+          "paragraph": 509,
+          "subparagraph": 598,
+          "point": 486,
+          "definition": 68,
+          "subpoint": 119,
+          "section": 16,
+          "quotation": 14,
+          "final": 1,
+          "signature": 1,
+          "annex": 13,
+          "annex_section": 19
+        },
+        "chunks": {
+          "count": 1047,
+          "min": 5,
+          "max": 4905,
+          "mean": 549.73,
+          "median": 349,
+          "p90": 1185,
+          "p95": 1619,
+          "above_soft": 39,
+          "above_hard": 11
+        },
+        "split_containers": 57,
+        "candidate_lengths": {
+          "count": 1103,
+          "min": 5,
+          "max": 8027,
+          "mean": 651.04,
+          "median": 366,
+          "p90": 1431,
+          "p95": 2291,
+          "above_soft": 76,
+          "above_hard": 25
+        },
+        "coverage": [
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.000101.fmx.xml",
+            "text_runs": 3429,
+            "text_chars": 535038
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.012401.fmx.xml",
+            "text_runs": 142,
+            "text_chars": 5887
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.012601.fmx.xml",
+            "text_runs": 35,
+            "text_chars": 878
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.012701.fmx.xml",
+            "text_runs": 84,
+            "text_chars": 7333
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.013001.fmx.xml",
+            "text_runs": 71,
+            "text_chars": 5770
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.013201.fmx.xml",
+            "text_runs": 35,
+            "text_chars": 1454
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.013301.fmx.xml",
+            "text_runs": 26,
+            "text_chars": 769
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.013401.fmx.xml",
+            "text_runs": 84,
+            "text_chars": 7919
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.013601.fmx.xml",
+            "text_runs": 78,
+            "text_chars": 3990
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.013801.fmx.xml",
+            "text_runs": 29,
+            "text_chars": 938
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.013901.fmx.xml",
+            "text_runs": 103,
+            "text_chars": 5301
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.014101.fmx.xml",
+            "text_runs": 56,
+            "text_chars": 3094
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.014301.fmx.xml",
+            "text_runs": 45,
+            "text_chars": 1557
+          },
+          {
+            "source_file": "data/raw/en/original/L_202401689EN.014401.fmx.xml",
+            "text_runs": 35,
+            "text_chars": 1537
+          }
+        ],
+        "raw_files": 18
+      }
+    ],
+    "soft_characters": 1800,
+    "hard_characters": 3200,
+    "length_unit": "Unicode code points",
+    "chunks": {
+      "count": 3998,
+      "min": 5,
+      "max": 5306,
+      "mean": 505.05,
+      "median": 347.0,
+      "p90": 1036,
+      "p95": 1412,
+      "above_soft": 85,
+      "above_hard": 29
+    },
+    "node_count": 9926,
+    "references": {
+      "resolved": 3812,
+      "unresolved": 2193,
+      "ambiguous": 41
+    },
+    "reference_types": {
+      "external": 1793,
+      "internal": 4253
+    },
+    "mapping": {
+      "structural_match": 4517,
+      "needs_review": 428
+    },
+    "issues": {
+      "over_hard_limit": 29
+    }
+  },
+  "validation": "passed"
+}

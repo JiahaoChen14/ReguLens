@@ -1,59 +1,25 @@
 # ReguLens
 
-A bilingual German/English EU AI Act research assistant with Chinese-language interaction.
+**English-only EU AI Act Legal Research Agent**
 
-## Stage 01 scope
+基于 EUR-Lex 官方英文《Regulation (EU) 2024/1689》开展法律检索与分析。用户可以用中文或英文提问，默认用中文回答，法律原文引用保留英文。
 
-- Regulation (EU) 2024/1689 only.
-- Consolidated CELEX: `02024R1689-20260727`.
-- German version label: `001.002`.
-- English version label: `001.001`.
-- Languages: German (`DE` / `DEU`) and English (`EN` / `ENG`).
-- Source: EUR-Lex and official Publications Office resources linked from EUR-Lex.
-- Preferred format: official FMX4/Formex XML; fallback: EUR-Lex HTML.
+## 活动语料
 
-Version labels are language-specific. The German consolidated text includes the German-only corrigendum published 2026-09-29 (C2), while the English text remains `001.001`.
+- 主语料为 **2026-07-27 英文整合版**（CELEX `02024R1689-20260727`，英文版本 `001.001`）。整合版是文献参考工具，本身没有独立法律效力。
+- 独立补充语料为 **2024-07-12 英文原始公布版**（CELEX `32024R1689`）的 180 条 Recitals。
+- 德语解析、德英对齐、德语检索和混合语言检索已退出项目范围。保留已有原始文件、历史快照及数据库记录供追溯。当前不扩充 GDPR 或其他法规。
 
-The consolidated text is a documentation tool and has no independent legal effect.
+## 读取与验证
 
-## Environment
-
-The user's verified local setup:
-- Windows 11 Pro, build 26300
-- Conda 24.11.3
-- Python 3.11.18 at `G:\AI\envs\regulens`
-- NVIDIA driver 617.14
-- RTX 4070 12 GB
-- PyTorch 2.11.0+cu128; CUDA available; GPU matrix test passed
-
-Install NumPy if not yet installed:
+从项目根目录运行以下命令。本地验证使用 Python 3.11.18（`G:\AI\envs\regulens\python.exe`）。
 
 ```powershell
-python -m pip install numpy
-```
-
-Stage 01 uses Python standard library for HTTP, XML, HTML, hashing, ZIP handling, and TOML configuration. PyTorch is installed separately using the CUDA 12.8 wheel selected for the local driver. No LLM weights are loaded.
-
-## Download official law files
-
-```powershell
-python scripts/download_sources.py
-```
-
-The script requests the EUR-Lex XML notice, follows language-specific FMX4/Formex links, and falls back to EUR-Lex HTML if Formex cannot be retrieved. It records per-language version labels, source/notice/manifestation URLs, UTC download time, size, and SHA256 in `data/raw/manifest.json`.
-
-Actual extensions depend on the format EUR-Lex provides. HTML fallback files stay `.html`; they are never renamed `.xml`.
-
-The script refuses to replace different existing files unless `--force` is supplied.
-
-Manual fallback:
-- DE: https://eur-lex.europa.eu/legal-content/DE/TXT/HTML/?uri=CELEX%3A02024R1689-20260727
-- EN: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727
-
-## Validate
-
-```powershell
-python scripts/check_environment.py
+$env:PYTHONPATH = 'src'
 python scripts/validate_stage01.py
 python -m unittest discover -s tests -v
 ```
+
+用 `regulens.knowledge.db_path()` 获取活动 SQLite 路径，用 `active_snapshot()` 获取包含 JSONL 的同一目录。需要重新生成活动知识库时运行 `python scripts/build_knowledge.py`。源文件已在本地，构建会校验 manifest 中的英文文件 SHA-256。需要重新获取整合版时，`python scripts/download_sources.py` 从官方 CELLAR 获取英文 FMX4。
+
+[英文知识库报告及 Stage 03 读取示例](docs/handoffs/stage_02_english_only.md)

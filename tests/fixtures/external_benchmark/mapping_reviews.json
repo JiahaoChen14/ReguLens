@@ -1,0 +1,100 @@
+{
+  "m04": {
+    "version": "superseded",
+    "version_note": "Current Article 2(2) includes Article 60a and Articles 102 to 112, and conditionally includes Articles 57, 58 and 59. Upstream marks the original answer as superseded."
+  },
+  "s15": {
+    "version": "current_evidence_verified",
+    "version_note": "The upstream answer omits the later application date for specified Article 5 provisions. The benchmark keeps the original answer for provenance and verifies the current text below for retrieval.",
+    "references": {
+      "art_113(a)": {
+        "passages": [
+          {
+            "path": "document:1/enacting_terms:1/chapter:XIII/article:113/subparagraph:3",
+            "quote": "(a) Chapters I and II shall apply from 2 February 2025, with the exception of Article 5(1), first subparagraph, points (ba) and (bb), and Article 5(1a) and (1b) which shall apply from 2 December 2026"
+          }
+        ]
+      }
+    }
+  },
+  "m12": {
+    "version": "current_evidence_verified",
+    "version_note": "The original answer omits the second application date. Article 113(a) supplies both dates and the exceptions, Article 99(3) states the penalty, and the Article 5(1) lead and two added points identify the prohibitions in scope for the effective-date change.",
+    "references": {
+      "art_113(a)": {
+        "passages": [
+          {
+            "path": "document:1/enacting_terms:1/chapter:XIII/article:113/subparagraph:3",
+            "quote": "(a) Chapters I and II shall apply from 2 February 2025, with the exception of Article 5(1), first subparagraph, points (ba) and (bb), and Article 5(1a) and (1b) which shall apply from 2 December 2026"
+          }
+        ]
+      },
+      "art_99(3)": {
+        "passages": [
+          {
+            "path": "document:1/enacting_terms:1/chapter:XII/article:99/paragraph:3",
+            "quote": "administrative fines of up to EUR 35000000 or, if the offender is an undertaking, up to 7 % of its total worldwide annual turnover"
+          }
+        ]
+      },
+      "art_5(1)": {
+        "passages": [
+          {
+            "path": "document:1/enacting_terms:1/chapter:II/article:5/paragraph:1/subparagraph:1/text_block:1",
+            "quote": "The following AI practices shall be prohibited:"
+          },
+          {
+            "path": "document:1/enacting_terms:1/chapter:II/article:5/paragraph:1/subparagraph:1/point:ba",
+            "quote": "generates or manipulates realistic images, videos, audio or similar material of an identifiable natural person’s intimate parts"
+          },
+          {
+            "path": "document:1/enacting_terms:1/chapter:II/article:5/paragraph:1/subparagraph:1/point:bb",
+            "quote": "generates or manipulates material or performance within the meaning of Article 2, points (c) and (e), of Directive 2011/93/EU"
+          }
+        ]
+      }
+    }
+  },
+  "s02": {
+    "references": {
+      "art_113": {
+        "passages": [
+          {
+            "path": "document:1/enacting_terms:1/chapter:XIII/article:113/subparagraph:2",
+            "quote": "It shall apply from 2 August 2026."
+          }
+        ]
+      }
+    }
+  },
+  "s03": {
+    "evidence_note": "The Formex superscript is flattened to 1025 in the indexed chunk. The exact source node verifies the exponent.",
+    "references": {
+      "art_51(2)": {"formex_evidence": "measured in floating point operations is greater than 10^25"}
+    }
+  },
+  "m03": {
+    "evidence_note": "The Formex superscript is flattened to 1025 in the indexed chunk. The exact source node verifies the exponent.",
+    "references": {
+      "art_51(2)": {"formex_evidence": "measured in floating point operations is greater than 10^25"}
+    }
+  },
+  "x74": {
+    "evidence_note": "The Formex superscript is flattened to 1025 in the indexed chunk. The exact source node verifies the upstream exponent.",
+    "references": {
+      "art_51(2)": {"formex_evidence": "measured in floating point operations is greater than 10^25"}
+    }
+  },
+  "a10": {
+    "translation_note": "SMC is translated consistently as 小型中等规模企业. Review this term against the project's preferred rendering of the legal category."
+  },
+  "a11": {
+    "translation_note": "Review the rendering of SMC."
+  },
+  "x68": {
+    "translation_note": "Review the rendering of SMC."
+  },
+  "x78": {
+    "translation_note": "Review the rendering of SMC."
+  }
+}

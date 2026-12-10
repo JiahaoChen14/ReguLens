@@ -1,0 +1,60 @@
+{
+  "s01": {"art_99(3)": "up to EUR 35000000 or, if the offender is an undertaking, up to 7 %"},
+  "s03": {"art_51(2)": "cumulative amount of computation used for its training measured in floating point operations"},
+  "s04": {"art_3(1)": "‘AI system’ means a machine-based system"},
+  "s05": {"art_2(3)": "exclusively for military, defence or national security purposes"},
+  "s06": {"art_73(2)": "not later than 15 days"},
+  "s07": {"art_73(4)": "not later than 10 days"},
+  "s08": {"art_73(3)": "not later than two days"},
+  "s09": {"art_5(1)(f)": "to infer emotions of a natural person in the areas of workplace and education institutions"},
+  "s10": {"art_50(2)": "marked in a machine-readable format and detectable as artificially generated or manipulated"},
+  "s11": {"art_2(6)": "for the sole purpose of scientific research and development"},
+  "s12": {"art_2(8)": "Testing in real world conditions shall not be covered by that exclusion"},
+  "s13": {"art_53(1)(c)": "put in place a policy to comply with Union law on copyright and related rights"},
+  "s14": {"art_5(1)(e)": "through the untargeted scraping of facial images from the internet or CCTV footage"},
+  "s16": {"art_99(5)": "administrative fines of up to EUR 7500000"},
+  "s17": {"art_99(6)": "paragraphs 3, 4 and 5, whichever thereof is lower"},
+  "s18": {"art_111(3)": "by 2 August 2027"},
+  "s19": {"anx_III(1)(a)": "This shall not include AI systems intended to be used for biometric verification"},
+  "s20": {"art_99(4)(e)": "obligations of deployers pursuant to Article 26"},
+  "s21": {"art_6(4)": "Such provider shall be subject to the registration obligation set out in Article 49(2)"},
+  "m01": {
+    "art_5(1)(f)": "for medical or safety reasons",
+    "art_50(3)": "shall inform the natural persons exposed thereto of the operation of the system"
+  },
+  "m02": {"art_6(3)": "where the AI system performs profiling of natural persons"},
+  "m03": {
+    "art_51(2)": "cumulative amount of computation used for its training measured in floating point operations",
+    "art_53(2)": "This exception shall not apply to general-purpose AI models with systemic risks"
+  },
+  "m05": {
+    "art_5(1)(h)": "in publicly accessible spaces for the purposes of law enforcement",
+    "anx_III(1)(a)": "remote biometric identification systems"
+  },
+  "m06": {
+    "anx_III(4)(a)": "to analyse and filter job applications",
+    "art_6(2)": "AI systems referred to in Annex III shall be considered to be high-risk",
+    "art_99(4)(a)": "obligations of providers pursuant to Article 16"
+  },
+  "m07": {
+    "art_113(b)": "Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025",
+    "art_111(3)": "by 2 August 2027"
+  },
+  "m08": {
+    "art_5(1)(f)": "in the areas of workplace and education institutions",
+    "anx_III(1)(c)": "used for emotion recognition"
+  },
+  "m10": {
+    "art_55(1)(c)": "report, without undue delay, to the AI Office",
+    "art_73(1)": "Providers of high-risk AI systems placed on the Union market shall report any serious incident"
+  },
+  "m11": {
+    "art_50(1)": "informed that they are interacting with an AI system",
+    "art_99(4)(g)": "transparency obligations for providers and deployers pursuant to Article 50"
+  },
+  "m13": {
+    "art_2(1)(a)": "irrespective of whether those providers are established or located within the Union or in a third country",
+    "art_53(1)(a)": "draw up and keep up-to-date the technical documentation of the model",
+    "art_53(1)(b)": "make available information and documentation"
+  }
+}

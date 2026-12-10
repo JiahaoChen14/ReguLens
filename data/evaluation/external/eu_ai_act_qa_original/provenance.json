@@ -1,0 +1,35 @@
+{
+  "repository": "https://github.com/aghasalim/eu-ai-act-rag",
+  "revision": "0b10dff415e219add516b5b628e9ac753baae268",
+  "corpus_celex": "02024R1689-20260727",
+  "files": {
+    "qa_set.jsonl": {
+      "sha256": "f57c017b1f4bdc3b59e28ee646f7e192e2954d013d9cc10455daa2435a60d9cb",
+      "count": 45,
+      "types": {
+        "single_hop": 21,
+        "multi_hop": 12,
+        "unanswerable": 12
+      },
+      "with_evidence": 0
+    },
+    "qa_amended.jsonl": {
+      "sha256": "d1db68423d7851cf6be52229b18a7d60f822a835b132d1e005b70fbb939c6afa",
+      "count": 11,
+      "types": {
+        "single_hop": 9,
+        "multi_hop": 2
+      },
+      "with_evidence": 11
+    },
+    "qa_extended.jsonl": {
+      "sha256": "e81d7b2b7441444f2e80567ad8e4f2b12ddec5b0caba54d334b7e7c4bf586688",
+      "count": 67,
+      "types": {
+        "single_hop": 61,
+        "multi_hop": 6
+      },
+      "with_evidence": 67
+    }
+  }
+}

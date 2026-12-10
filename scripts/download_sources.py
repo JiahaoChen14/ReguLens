@@ -339,7 +339,7 @@ def main() -> int:
     documents = manifest["documents"]
     failures = []
 
-    for language in ("de", "en"):
+    for language in ("en",):
         try:
             record = download_language(language, args.force)
             # Replace only the matching language + CELEX entry, preserving unrelated records.
@@ -367,7 +367,7 @@ def main() -> int:
     if failures:
         print("At least one language failed. Failed records are not marked as successful.")
         return 1
-    print("Both languages downloaded, validated, extracted, and recorded.")
+    print("English Formex downloaded, validated, extracted, and recorded.")
     return 0
 
 
