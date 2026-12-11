@@ -19,6 +19,13 @@ class ModelConfig:
 
 
 @dataclass(frozen=True)
+class StructuralConfig:
+    enabled: bool = False
+    max_tokens: int = 768
+    ce_query_mode: str = "target_query"
+
+
+@dataclass(frozen=True)
 class RetrievalConfig:
     url: str
     collection: str
@@ -30,6 +37,9 @@ class RetrievalConfig:
     bm25_top_k: int
     rrf_k: int
     top_k: int
+    structural: StructuralConfig = StructuralConfig()
+    target_planner: str = "legacy"
+    evidence_recovery: bool = False
 
     @property
     def manifest(self) -> Path:
@@ -63,6 +73,18 @@ def load_retrieval_config(path: Path | None = None) -> RetrievalConfig:
     collection = os.getenv("REGULENS_QDRANT_COLLECTION", qdrant["collection"])
     if re.fullmatch(r"[a-zA-Z0-9_-]{1,120}", collection) is None:
         raise ValueError("Invalid Qdrant collection name")
+    structure = values.get("structural", {})
+    enabled = os.getenv("REGULENS_STRUCTURAL_ENABLED", str(structure.get("enabled", False))).lower()
+    ce_mode = structure.get("ce_query_mode", "target_query")
+    if enabled not in {"true", "false"} or ce_mode not in {"target_query", "global_query"}:
+        raise ValueError("Invalid structural retrieval settings")
+    planner = os.getenv("REGULENS_TARGET_PLANNER", values.get("target_planner", {}).get("mode", "legacy"))
+    if planner not in {"legacy", "bilingual"}:
+        raise ValueError("Invalid target_planner.mode")
+    recovery = os.getenv("REGULENS_EVIDENCE_RECOVERY",
+                         str(values.get("evidence", {}).get("recovery", False))).lower()
+    if recovery not in {"true", "false"}:
+        raise ValueError("Invalid evidence.recovery setting")
     return RetrievalConfig(
         url, collection, positive(qdrant["timeout_seconds"], "timeout_seconds"),
         ROOT / os.getenv("REGULENS_INDEX_DIR", values["index"]["directory"]),
@@ -70,4 +92,9 @@ def load_retrieval_config(path: Path | None = None) -> RetrievalConfig:
         model("reranker", "REGULENS_RERANKER_PATH"),
         **{key: positive(values["ranking"][key], key)
            for key in ("dense_top_k", "bm25_top_k", "rrf_k", "top_k")},
+        structural=StructuralConfig(enabled == "true",
+                                    positive(structure.get("max_tokens", 768), "structural.max_tokens"),
+                                    ce_mode),
+        target_planner=planner,
+        evidence_recovery=recovery == "true",
     )

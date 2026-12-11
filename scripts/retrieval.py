@@ -13,6 +13,7 @@ from regulens.retrieval import MODES, Retriever
 from regulens.retrieval_config import load_retrieval_config
 from regulens.retrieval_data import Corpus, IndexStateError
 from regulens.retrieval_models import CudaModels, ModelInferenceError
+from regulens.structural_chunks import StructuralCorpus, structural_index_config
 
 
 def main():
@@ -21,7 +22,8 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     build = commands.add_parser("build")
     build.add_argument("--only", choices=("dense", "bm25"))
-    commands.add_parser("verify")
+    build.add_argument("--structural", action="store_true")
+    commands.add_parser("verify").add_argument("--structural", action="store_true")
     search = commands.add_parser("search")
     search.add_argument("query", nargs="?")
     for role in ("dense", "sparse", "rerank"):
@@ -44,6 +46,9 @@ def main():
             output = {"metrics": metrics, "results": results}
         else:
             corpus = Corpus.active()
+            if args.structural:
+                corpus = StructuralCorpus(corpus, config)
+                config = structural_index_config(config)
             chunks = corpus.chunks()
             output = {"corpus": corpus.identity, "chunk_count": len(chunks)}
             models = CudaModels()

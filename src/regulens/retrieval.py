@@ -5,11 +5,14 @@ from time import perf_counter
 
 from .bm25 import BM25Index
 from .dense import DenseIndex, Embedder
+from . import dual_retrieval
 from .reranker import Reranker
 from .retrieval_config import load_retrieval_config, positive
 from .retrieval_data import Corpus, filters
 from .retrieval_models import CudaModels
+from .retrieval_targets import question_targets
 from .rrf import Candidate, fuse
+from .structural_chunks import StructuralCorpus, structural_index_config
 
 MODES = ("dense", "bm25", "hybrid", "hybrid_rerank")
 SCORE_FIELDS = {"dense": "dense_score", "bm25": "bm25_score",
@@ -45,6 +48,33 @@ class Retriever:
     def _reranker(self):
         return Reranker(self._models, self.config.reranker)
 
+    @cached_property
+    def _structural_corpus(self):
+        return StructuralCorpus(self.corpus, self.config)
+
+    @cached_property
+    def _structural_dense(self):
+        return DenseIndex(structural_index_config(self.config), self._structural_corpus, self._dense.embedder)
+
+    @cached_property
+    def _structural_bm25(self):
+        return BM25Index.load(structural_index_config(self.config), self._structural_corpus)
+
+    def retrieve_objectives(self, question, targets, *, top_k=10, metrics=None):
+        """Search the active indexes with the caller's current objective queries."""
+        with self._lock:
+            if self._closed:
+                raise RuntimeError("Retriever is closed")
+            bilingual = (self.config.target_planner == "bilingual"
+                         and all("target" in request for request in targets.values()))
+            hits, trace = dual_retrieval.search(
+                self, question, targets, {}, positive(top_k, "top_k"),
+                global_lane=not (bilingual and targets), include_structural=self.config.structural.enabled,
+            )
+        if metrics is not None:
+            metrics.update(trace)
+        return hits
+
     def retrieve(
         self, query: str | None = None, *, dense_query: str | None = None,
         sparse_query: str | None = None, rerank_query: str | None = None,
@@ -64,6 +94,24 @@ class Retriever:
         started = perf_counter()
         stats = {"query": query, "dense_query": dense_text, "sparse_query": sparse_text,
                  "rerank_query": rerank_text, "filters": selected}
+        if self.config.structural.enabled and retrieval_mode in {"hybrid", "hybrid_rerank"}:
+            original = query or rerank_text or dense_text
+            explicit = any(value is not None for value in (dense_query, sparse_query, rerank_query))
+            targets = ({"query": dict(dense_query=dense_text, sparse_query=sparse_text,
+                                      rerank_query=rerank_text)} if explicit else
+                       {f"q{i}": dict(dense_query=target, sparse_query=target, rerank_query=target)
+                        for i, target in enumerate(question_targets(original), 1)})
+            with self._lock:
+                if self._closed:
+                    raise RuntimeError("Retriever is closed")
+                results, trace = dual_retrieval.search(
+                    self, original, targets, selected, limit, rerank=rerank_text is not None,
+                    global_lane=not explicit,
+                )
+            if metrics is not None:
+                metrics.clear()
+                metrics.update(stats, **trace, total_ms=(perf_counter() - started) * 1000)
+            return results
         with self._lock:
             if self._closed:
                 raise RuntimeError("Retriever is closed")
@@ -110,9 +158,10 @@ class Retriever:
 
     def close(self):
         with self._lock:
-            dense = self.__dict__.get("_dense")
-            if dense is not None:
-                dense.close()
+            for name in ("_dense", "_structural_dense"):
+                dense = self.__dict__.get(name)
+                if dense is not None:
+                    dense.close()
             self._models.close()
             self._closed = True
 

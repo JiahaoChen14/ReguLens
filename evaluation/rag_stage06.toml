@@ -1,0 +1,21 @@
+version = 1
+depths = [20, 30, 50, 100]
+candidate_k = 20
+final_k = 10
+rrf_k = 60
+channel_seats = 2
+target_seats = 2
+article_cap = 3
+weight_grid = [0.5, 1.0, 2.0]
+weight_development = "round1 disjoint_gold single_hop"
+ce_modes = ["target_query", "target_plus_original", "global_query"]
+structure = ["original", "hierarchy", "parent"]
+stemmer = "snowballstemmer==2.2.0"
+queries = "evaluation/rag_stage06_queries.json"
+
+[variants]
+fusion = ["weighted", "reserved_channels"]
+lexical = ["stem", "raw", "paired_en"]
+three_lane = true
+bundles = ["oracle", "budget_single", "human_rewrite", "blind", "blind_budget_single"]
+merge = ["fixed_rr_cap", "fixed_rr_nocap", "fixed_reserve", "fixed_global_ce", "fixed_target_rrf"]

@@ -63,7 +63,7 @@ sparse_query → BM25 Top-K ─────────────────�
 新机器在现有 CUDA PyTorch 的 `regulens` 环境中安装 Stage 03 依赖。已安装的指定版本可由 pip 复用。
 
 ```powershell
-cd G:\AI\ReguLens\ReguLens_stage01_starter
+# 在仓库根目录执行
 $py = 'G:\AI\envs\regulens\python.exe'
 & $py -m pip install --no-user -r requirements-stage03.txt
 ```
@@ -85,7 +85,7 @@ Codex 的受限执行环境对 localhost 返回 `WinError 10013`，在 Windows �
 ## 构建和检索命令
 
 ```powershell
-cd G:\AI\ReguLens\ReguLens_stage01_starter
+# 在仓库根目录执行
 $py = 'G:\AI\envs\regulens\python.exe'
 & $py scripts/retrieval.py build
 & $py scripts/retrieval.py verify

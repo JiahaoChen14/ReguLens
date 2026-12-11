@@ -166,4 +166,6 @@ class AgentState(TypedDict):
     retrieval_only: bool
     corrections: dict[str, int]
     pending_queries: list[dict]
+    target_planning: NotRequired[dict]
+    evidence_selection: NotRequired[dict]
     error: NotRequired[dict]

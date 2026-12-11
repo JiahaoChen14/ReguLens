@@ -52,7 +52,8 @@ def index_path(config, corpus):
 
 
 class BM25Index:
-    def __init__(self, data):
+    def __init__(self, data, tokenizer=tokenize):
+        self.tokenizer = tokenizer
         self.payloads = data["payloads"]
         self.lengths = data["lengths"]
         self.postings = data["postings"]
@@ -75,7 +76,7 @@ class BM25Index:
     def search(self, query, limit, filters):
         scores = defaultdict(float)
         document_count = len(self.payloads)
-        for term in dict.fromkeys(tokenize(query)):
+        for term in dict.fromkeys(self.tokenizer(query)):
             matches = self.postings.get(term, {})
             idf = log1p((document_count - len(matches) + 0.5) / (len(matches) + 0.5))
             for chunk_id, frequency in matches.items():

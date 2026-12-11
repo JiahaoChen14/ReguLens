@@ -40,6 +40,11 @@ def events(element, locations, skip=frozenset()):
         yield ("marker", " [", location)
     if tag in {"QUOT.START", "QUOT.END"} and element.get("CODE"):
         yield ("marker", chr(int(element.attrib["CODE"], 16)), location)
+    script = element.get("TYPE") if tag == "HT" else tag
+    if script in {"SUP", "SUB"}:
+        marker = "^" if script == "SUP" else "_"
+        grouped = not raw_text(element).isdecimal()
+        yield ("marker", marker + ("(" if grouped else ""), location)
     if tag == "IE":
         yield ("boundary", " ", location)
     if element.text is not None:
@@ -52,6 +57,8 @@ def events(element, locations, skip=frozenset()):
             yield ("tail", child.tail, locations[child])
     if tag in {"NOTE", "NOTE.REF"}:
         yield ("marker", "] ", location)
+    if script in {"SUP", "SUB"} and grouped:
+        yield ("marker", ")", location)
     if tag in NUMBERS:
         yield ("boundary", " ", location)
     if tag in BLOCKS:

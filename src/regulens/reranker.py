@@ -3,6 +3,19 @@ from .retrieval_data import contextual_text
 from .retrieval_models import ModelInferenceError
 
 
+QUERY_MODES = ("target_query", "global_query", "target_plus_original")
+
+
+def ce_query(target, original, mode):
+    if mode == "target_query":
+        return target
+    if mode == "global_query":
+        return original
+    if mode == "target_plus_original":
+        return target if target == original else f"{target}\n{original}"
+    raise ValueError(f"Unknown CE query mode: {mode}")
+
+
 class Reranker:
     def __init__(self, models, config):
         self.models, self.config = models, config

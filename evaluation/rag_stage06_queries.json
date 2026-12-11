@@ -1,0 +1,121 @@
+{
+  "m01": {
+    "en": "A hospital deploys an emotion recognition system on patients for medical reasons. Is that prohibited, and does it have to tell the patients anything?",
+    "zh": "医院出于医疗原因对患者部署情绪识别系统。这是否被禁止？医院是否须向患者告知任何事项？",
+    "glossary": "prohibited emotion recognition identification medical",
+    "oracle": [
+      "Is medical use of patient emotion recognition prohibited under the AI Act?",
+      "Must hospital deployers inform patients exposed to emotion recognition?"
+    ]
+  },
+  "m03": {
+    "en": "A general-purpose AI model was trained with 10^26 floating point operations and is released under a free and open-source licence. Does the open-source exemption in Article 53(2) relieve its provider of the technical documentation obligations?",
+    "zh": "某通用 AI 模型用 10^26 次浮点运算完成训练，并以自由及开源许可证发布。第 53 条第 2 款的开源豁免是否免除其提供者的技术文档义务？",
+    "glossary": "Article 53 Article 53(2) model provider obligations exemption training technical documentation open source AI",
+    "oracle": [
+      "What training compute threshold creates a presumption of systemic risk for a GPAI model trained with 10^26 floating point operations?",
+      "Does the Article 53(2) open-source technical documentation exemption apply to a GPAI model with systemic risk?"
+    ]
+  },
+  "m05": {
+    "en": "Real-time remote biometric identification in public spaces for law enforcement is restricted by Article 5. Are remote biometric identification systems also classified as high-risk?",
+    "zh": "执法时在公共场所进行实时远程生物特征识别受到第 5 条限制。远程生物特征识别系统是否也被归为高风险？",
+    "glossary": "Article 5 high-risk law enforcement remote real-time recognition identification publicly accessible spaces",
+    "oracle": [
+      "How does Article 5 restrict real-time remote biometric identification in publicly accessible spaces for law enforcement?",
+      "Are remote biometric identification systems classified as high-risk AI systems?"
+    ]
+  },
+  "m06": {
+    "en": "An AI system is used to filter job applications. Is it high-risk, and what fine would its provider face for breaching Article 16?",
+    "zh": "某 AI 系统用于筛选求职申请。它是否属于高风险？提供者违反第 16 条会面临什么罚款？",
+    "glossary": "Article 16 AI system high-risk provider fine infringement non-compliance AI",
+    "oracle": [
+      "Are AI systems used to analyse and filter job applications high-risk under the Annex III listing rule?",
+      "What maximum administrative fine applies for a provider's non-compliance with obligations under Article 16?"
+    ]
+  },
+  "m11": {
+    "en": "What must a chatbot provider disclose to users, and what fine applies if it fails to?",
+    "zh": "聊天机器人提供者必须向用户披露什么？未履行义务时适用什么罚款？",
+    "glossary": "provider obligations disclosure disclose chatbot users fine apply application",
+    "oracle": [
+      "What must providers of AI intended to interact directly with natural persons tell chatbot users?",
+      "What maximum administrative fine applies to non-compliance with transparency obligations to users of AI systems such as chatbots?"
+    ]
+  },
+  "m12": {
+    "en": "The prohibitions in Article 5 became applicable before the rest of the Regulation. From when, and what is the penalty for breaching them?",
+    "zh": "第 5 条的禁令早于该条例其余规定开始适用。它们自何时起适用，违反禁令会受到什么处罚？",
+    "glossary": "Article 5 prohibition penalties infringement non-compliance apply application",
+    "oracle": [
+      "Which prohibited practices are introduced by Article 5(1), including generation of non-consensual intimate content and child sexual abuse material?",
+      "From which dates do the AI Act prohibited practices apply, including exceptions to the general date for prohibitions?",
+      "What is the administrative fine for non-compliance with the prohibition of AI practices in Article 5?"
+    ]
+  },
+  "m13": {
+    "en": "A provider established in the United States places a general-purpose AI model on the Union market. Does the Regulation apply to it, and what documentation must it maintain?",
+    "zh": "一家在美国设立的提供者将通用 AI 模型投放欧盟市场。该条例是否适用于该提供者？其必须保存哪些文档？",
+    "glossary": "model provider apply application AI",
+    "oracle": [
+      "Does the AI Act apply to a third-country GPAI model provider placing the model on the Union market?",
+      "What technical documentation must a GPAI provider keep for authorities?",
+      "What documentation must a GPAI provider maintain for downstream providers integrating its model?"
+    ]
+  },
+  "a04": {
+    "en": "From when does the prohibition on AI systems that generate non-consensual intimate images of identifiable people apply?",
+    "zh": "对生成可识别个人未经同意的私密图像的 AI 系统的禁令，自何时起适用？",
+    "glossary": "AI system prohibition generated image without consent intimate apply application recognition identification AI",
+    "oracle": [
+      "What AI Act provision prohibits generation of non-consensual intimate images of identifiable people?",
+      "When does the specific prohibition on generating non-consensual intimate content apply under the dates of application?"
+    ]
+  },
+  "a11": {
+    "en": "A small mid-cap enterprise provides an AI system for recruitment that is listed in Annex III. From when must it meet the high-risk requirements, and can it provide the Annex IV technical documentation in a simplified form?",
+    "zh": "一家小型中等规模企业提供附件 III 所列的招聘 AI 系统。该企业自何时起须满足高风险要求？能否以简化形式提供附件 IV 规定的技术文档？",
+    "glossary": "Annex III Annex IV AI system high-risk requirements technical documentation III AI IV",
+    "oracle": [
+      "When do high-risk requirements start to apply to Annex III recruitment systems?",
+      "May small mid-cap enterprises provide Annex IV technical documentation in simplified form?"
+    ]
+  },
+  "x71": {
+    "en": "From when does the prohibition on AI systems that generate child sexual abuse material apply?",
+    "zh": "对生成儿童性虐待材料的 AI 系统的禁令，自何时起适用？",
+    "glossary": "AI system prohibition generated apply application AI",
+    "oracle": [
+      "What AI Act provision prohibits AI systems generating child sexual abuse material?",
+      "When does the specific prohibition on generating child sexual abuse material apply under the dates of application?"
+    ]
+  },
+  "x74": {
+    "en": "A model was trained with 3 x 10^25 floating point operations. What must its provider do and how quickly?",
+    "zh": "某模型的训练使用了 3 × 10^25 次浮点运算。其提供者必须做什么，须在多长时间内完成？",
+    "glossary": "model provider training",
+    "oracle": [
+      "What training compute threshold creates a presumption of systemic risk for a model trained with 3 x 10^25 floating point operations?",
+      "How soon must a GPAI model provider notify the Commission once systemic risk criteria are met?"
+    ]
+  },
+  "x76": {
+    "en": "An employer starts using an AI tool that filters job applications. Is it high-risk, and who must the employer inform?",
+    "zh": "雇主开始使用筛选求职申请的 AI 工具。它是否属于高风险？雇主必须通知谁？",
+    "glossary": "high-risk inform notification AI",
+    "oracle": [
+      "Is AI used to analyse and filter job applications high-risk?",
+      "Which workers and representatives must an employer inform before using high-risk AI in the workplace?"
+    ]
+  },
+  "x77": {
+    "en": "Which obligations does an open-source general-purpose AI model without systemic risk escape?",
+    "zh": "不具有系统性风险的开源通用 AI 模型可以免除哪些义务？",
+    "glossary": "model systemic risk obligations open source AI",
+    "oracle": [
+      "What documentation obligations are waived for an open-source GPAI model without systemic risk?",
+      "Must the provider of an open-source GPAI model without systemic risk appoint an authorised representative?"
+    ]
+  }
+}

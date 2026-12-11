@@ -1,4 +1,4 @@
-> 历史记录。本文的德语、双语方案、测试结果及后续开发建议均属于当时的实现。当前范围以 README.md、AGENTS.md 和英文知识库报告为准。
+> 历史记录。本文的德语、双语方案、测试结果及后续开发建议均属于当时的实现。当前范围和入口见 [项目总览](docs/project_overview.md) 与 [英文知识库报告](docs/handoffs/stage_02_english_only.md)。
 
 ## Official CELLAR Formex retrieval (verified locally)
 
@@ -15,4 +15,4 @@ Actual Formex metadata from the user's ZIP inspection:
 
 These values are read from the root `INFO.CONSLEG` element of the `CONS.ACT` member, not by regex-counting strings in the full XML.
 
-Use the corrected `scripts/download_sources.py` included in `docs/stage_01_cellar_addendum.md` patch. It preserves ZIP and both XML members, validates language/version/date metadata, and creates SHA256 records.
+The current English download entry is [scripts/download_sources.py](scripts/download_sources.py). The script preserves the official source artifacts and their checksums. See [environment and usage](docs/setup_and_usage.md) for current commands.

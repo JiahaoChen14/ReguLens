@@ -3,7 +3,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
-import re
 from time import perf_counter
 
 import httpx
@@ -16,12 +15,17 @@ from .agent_schema import (
     AgentState, AnswerClaim, AnswerDraft, EvidenceCoverage, GradeReport, Plan, Queries, SubQuery, Understanding,
 )
 from .agent_verifier import COORDINATES, verify_claims
+from .dual_retrieval import atomic_ids, select_covered_evidence, select_evidence
 from .retrieval import Retriever
+from .retrieval_targets import (
+    CJK, TARGET_RETRY, TargetPlan, complete_grounded_targets, refine_target_query, target_request, validate_plan,
+)
+from .reranker import QUERY_MODES, ce_query
+from .structural_chunks import tokenizer_at
 
 
 STRATEGIES = ("A", "B", "C", "D", "E")
 PROMPTS = Path(__file__).with_name("agent_prompts")
-CJK = re.compile(r"[\u3400-\u9fff]")
 
 
 @dataclass(frozen=True)
@@ -37,8 +41,14 @@ class AgentConfig:
     max_chunks_per_reference: int = 2
     max_generation_attempts: int = 2
 
+    ce_query_mode: str = "target_query"
+
     def __post_init__(self):
+        if self.ce_query_mode not in QUERY_MODES:
+            raise ValueError("Invalid CE query mode")
         for key, value in vars(self).items():
+            if key == "ce_query_mode":
+                continue
             minimum = 0 if key in {"max_rewrites", "max_cross_depth", "max_cross_chunks"} else 1
             if type(value) is not int or not minimum <= value <= 32:
                 raise ValueError(f"Invalid budget {key}")
@@ -57,8 +67,8 @@ class ReguLensAgent:
         self.prompts = {path.stem: path.read_text(encoding="utf-8").strip() for path in PROMPTS.glob("*.txt")}
         self.graph = self._build_graph()
 
-    def invoke(self, question: str, *, strategy="E", retrieval_only=False) -> AgentState:
-        """Return an invocation-local state containing JSON-compatible primitives."""
+    def invoke(self, question: str, *, strategy="E", retrieval_only=False, stop_after_first_retrieval=False) -> AgentState:
+        """Return invocation state, optionally stopping at the first retrieval checkpoint."""
         if not isinstance(question, str) or not question.strip():
             raise ValueError("question must be a non-blank string")
         if strategy not in STRATEGIES or (strategy in "AB" and not retrieval_only):
@@ -74,9 +84,12 @@ class ReguLensAgent:
             generation_attempts=0, work=[], strategy=strategy, retrieval_only=retrieval_only,
             corrections={}, pending_queries=[],
         )
+        if stop_after_first_retrieval and not retrieval_only:
+            raise ValueError("Stopping at first retrieval requires retrieval_only")
         return self.graph.invoke(state, {"recursion_limit": 24 + 5 * self.config.max_rounds
                                          + 3 * self.config.max_cross_chunks
-                                         + 3 * self.config.max_generation_attempts})
+                                         + 3 * self.config.max_generation_attempts},
+                                 interrupt_after=["retrieve"] if stop_after_first_retrieval else None)
 
     def _timed(self, name, method, state):
         started = perf_counter()
@@ -91,7 +104,9 @@ class ReguLensAgent:
                 if self.model is None:
                     raise ValueError("This strategy requires a structured model")
                 system = self.prompts["system"] + "\n" + self.prompts[stage]
-                if correction:
+                if correction and stage == "bilingual_targets":
+                    system += TARGET_RETRY
+                elif correction:
                     system += ("\nThe previous response failed JSON/schema validation. Start a new concise JSON object, "
                                "use only schema keys, close all lists and objects. Schema issues: " + repr(correction))
                 reply = self.model.complete(stage, system, data, schema)
@@ -101,7 +116,14 @@ class ReguLensAgent:
                 for key, value in (("input", reply.input_tokens), ("output", reply.output_tokens)):
                     if value is not None:
                         usage[key] = (usage[key] or 0) + value
-                return schema.model_validate_json(reply.content)
+                result = schema.model_validate_json(reply.content)
+                if stage == "bilingual_targets":
+                    try:
+                        validate_plan(data["original_question"], data["original_language"], result)
+                    except ValueError:
+                        call["schema_issues"] = [{"path": ["targets"], "type": "invalid_target"}]
+                        raise
+                return result
             except (ValidationError, httpx.HTTPError, ValueError, KeyError, TypeError, IndexError) as exc:
                 call["error_type"] = type(exc).__name__
                 if isinstance(exc, ValidationError):
@@ -134,7 +156,8 @@ class ReguLensAgent:
                  "retrieval_round": updates.get("retrieval_round", state["retrieval_round"]),
                  "rewrite_count": updates.get("rewrite_count", state["rewrite_count"])}
         keys = ("status", "input_language", "intent", "needs_regulation", "cross_reference", "task_type",
-                "explicit_locations", "sub_queries", "pending_queries", "graded_chunks",
+                "explicit_locations", "sub_queries", "target_planning", "pending_queries", "graded_chunks",
+                "evidence_selection",
                 "coverage_assessments", "claims", "citations", "verification_result", "error")
         trace.update({key: updates[key] for key in keys if key in updates})
         for key in ("retrieved_chunks", "cross_reference_chunks"):
@@ -156,6 +179,26 @@ class ReguLensAgent:
 
     def _decompose(self, s, ask):
         question = s["original_question"]
+        if self._uses_bilingual(s):
+            language = s["input_language"]
+            try:
+                plan = ask("bilingual_targets", {"original_question": question, "original_language": language},
+                           TargetPlan)
+                targets = complete_grounded_targets(question, language, validate_plan(question, language, plan))
+            except (ModelOutputError, ValueError) as exc:
+                fallback = SubQuery(subquery_id="q1", question=question, purpose=question,
+                                    expected_evidence=question, dependencies=[], dense_query=question,
+                                    sparse_query=question, rerank_query=question)
+                return {"sub_queries": [fallback.model_dump()], "task_type": s["task_type"],
+                        "target_planning": {"status": "global_fallback", "reason": str(exc)}}
+            queries = []
+            for target in targets:
+                objective = SubQuery(subquery_id=target.target_id, question=target.original_query,
+                                     purpose=target.target_description, expected_evidence=target.target_description,
+                                     dependencies=[])
+                queries.append({**objective.model_dump(), **target_request(target)})
+            return {"sub_queries": queries, "task_type": "Multi-hop" if len(queries) > 1 else "Single-hop",
+                    "target_planning": {"status": "planned", "targets": [t.model_dump() for t in targets]}}
         if s["strategy"] in "AB":
             queries = rule_plan(question, 1 if s["strategy"] == "A" else self.config.max_queries_per_round)
             task_type = "Multi-hop" if len(queries) > 1 else "Single-hop"
@@ -172,6 +215,19 @@ class ReguLensAgent:
     def _remaining(self, s):
         return min(self.config.max_queries_per_round, self.config.max_retriever_calls - s["retriever_calls"])
 
+    @property
+    def _structural(self):
+        return getattr(getattr(self.retriever, "config", None), "structural", None)
+
+    def _uses_bilingual(self, s):
+        config = getattr(self.retriever, "config", None)
+        return getattr(config, "target_planner", "legacy") == "bilingual" and s["strategy"] not in "AB"
+
+    def _uses_recovery(self, s):
+        return (self._uses_bilingual(s)
+                and getattr(self.retriever.config, "evidence_recovery", False)
+                and s.get("target_planning", {}).get("status") == "planned")
+
     def _ready(self, s):
         covered = {q["subquery_id"] for q in s["sub_queries"] if q["status"] == "covered"}
         return [q for q in s["sub_queries"] if q["status"] == "pending" and set(q["dependencies"]) <= covered]
@@ -183,10 +239,18 @@ class ReguLensAgent:
 
     def _expand(self, s, ask):
         plans, queries = [], []
+        bilingual = self._uses_bilingual(s)
         ready = {q["subquery_id"] for q in self._ready(s)[:self._remaining(s)]}
         evidence = {row["chunk_id"]: row for row in s["merged_chunks"]}
         for query in s["sub_queries"]:
             if query["subquery_id"] in ready:
+                if bilingual:
+                    if self._uses_recovery(s):
+                        text = refine_target_query(s["original_question"], query["target"])
+                        query = dict(query, dense_query=text, sparse_query=text, rerank_query=text)
+                    queries.append(self._query_entry(s, query))
+                    plans.append(query)
+                    continue
                 if s["strategy"] not in "AB":
                     dependencies = [row for row in s["coverage_assessments"]
                                     if row["subquery_id"] in query["dependencies"]]
@@ -201,9 +265,10 @@ class ReguLensAgent:
                         dense = result.english_semantic_query
                     elif prerequisites:
                         dense = f"{dense}\n{result.english_semantic_query}"
-                    rerank = (s["original_question"] if query["question"] == s["original_question"]
-                              else f"{query['question']}\n{s['original_question']}")
-                    query = {**query, **result.model_dump(), "dense_query": dense, "rerank_query": rerank}
+                    query = {**query, **result.model_dump(), "dense_query": dense}
+                structural = self._structural
+                mode = structural.ce_query_mode if structural and structural.enabled else self.config.ce_query_mode
+                query = {**query, "rerank_query": ce_query(query["question"], s["original_question"], mode)}
                 queries.append(self._query_entry(s, query))
             plans.append(query)
         return {"sub_queries": plans, "pending_queries": queries}
@@ -211,7 +276,8 @@ class ReguLensAgent:
     @staticmethod
     def _query_entry(s, query):
         return {"subquery_id": query["subquery_id"], "query": s["original_question"],
-                **{key: query[key] for key in ("dense_query", "sparse_query", "rerank_query")}}
+                **{key: query[key] for key in ("dense_query", "sparse_query", "rerank_query", "target")
+                   if key in query}}
 
     def _retrieve(self, s, _ask):
         round_number = s["retrieval_round"] + 1
@@ -235,7 +301,26 @@ class ReguLensAgent:
                                            top_k=self.config.top_k, metrics=metrics)
             return {"subquery_id": qid, "round": round_number, "queries": args, "hits": hits, "metrics": metrics}
 
-        if len(work) == 1:
+        bilingual = self._uses_bilingual(s)
+        if (bilingual or (self._structural and self._structural.enabled)) and any(item[2] for item in work):
+            trace = {}
+            active = {qid: args for qid, args, invoke in work if invoke}
+            targets = active if not bilingual or s["target_planning"]["status"] == "planned" else {}
+            self.retriever.retrieve_objectives(s["original_question"], targets, top_k=self.config.top_k,
+                                               metrics=trace)
+            rows = {row["chunk_id"]: row for row in trace["ranking"]}
+            fresh = []
+            for qid, args, invoke in work:
+                if not invoke:
+                    fresh.append(None)
+                    continue
+                rankings = trace["target_rankings"]
+                hits = [dict(rows[hit["chunk_id"]], rank=hit["rank"], reranker_score=hit["score"],
+                             retrieval_score=hit["score"])
+                        for hit in rankings.get(qid, rankings.get("global"))["ranking"]]
+                fresh.append({"subquery_id": qid, "round": round_number, "queries": args, "hits": hits,
+                              "metrics": trace if qid == next(iter(active)) else {}})
+        elif len(work) == 1:
             fresh = [search(work[0])]
         else:
             with ThreadPoolExecutor(max_workers=self.config.max_queries_per_round) as pool:
@@ -250,13 +335,22 @@ class ReguLensAgent:
             batches.append(batch)
         qids = list(dict.fromkeys(qid for qid, _, _ in work))
         plans = [{**q, "status": "searched"} if q["subquery_id"] in qids else q for q in s["sub_queries"]]
-        merged = self._merge(s, batches, s["cross_reference_chunks"])
+        selection = {}
+        merged = self._merge(s, batches, s["cross_reference_chunks"], selection=selection)
         args = work[0][1]
         return {"retrieved_chunks": batches, "merged_chunks": merged, "work": qids, "sub_queries": plans,
+                "evidence_selection": selection,
                 "retrieval_round": round_number, "retriever_calls": s["retriever_calls"] + sum(r is not None for r in fresh),
                 **{key: args[key] for key in ("dense_query", "sparse_query", "rerank_query")}}
 
-    def _merge(self, s, batches, expansions):
+    def _merge(self, s, batches, expansions, *, selection=None):
+        if self._uses_bilingual(s) or (self._structural and self._structural.enabled):
+            size = sum(len(batch["hits"]) for batch in batches) + len(expansions)
+            ranked = round_robin(batches, expansions, article_cap=None, top_k=size)
+            tokenizer = tokenizer_at(self.retriever.config.embedding.path)
+            selector = select_covered_evidence if self._uses_recovery(s) else select_evidence
+            kept, _ = selector(ranked, tokenizer, self.config.top_k, metrics=selection)
+            return [dict(row, merged_rank=rank) for rank, row in enumerate(kept, 1)]
         return round_robin(batches, expansions, article_cap=None if s["strategy"] == "A" else self.config.article_cap,
                            top_k=self.config.top_k)
 
@@ -326,6 +420,9 @@ class ReguLensAgent:
                 in {"Partially Covered", "Missing", "Conflicting"}]
 
     def _correct(self, s, ask):
+        bilingual = self._uses_bilingual(s)
+        if bilingual and s["target_planning"]["status"] == "global_fallback":
+            return {"rewrite_count": self.config.max_rewrites, "pending_queries": []}
         goals = {q["subquery_id"]: q for q in s["sub_queries"]}
         chunks = {row["chunk_id"]: row for row in s["merged_chunks"]}
         signatures = {query_signature(batch["queries"]) for batch in s["retrieved_chunks"]}
@@ -338,8 +435,15 @@ class ReguLensAgent:
             result = ask("rewrite", {**self._context(s, query), "coverage": row, "evidence": evidence,
                                       "previous_queries": [batch["queries"] for batch in s["retrieved_chunks"]
                                                            if batch["subquery_id"] == qid]}, Queries)
-            updated = {**query, **result.model_dump(), "rerank_query": query["rerank_query"],
-                       "dense_query": f"{query['question']}\n{s['original_question']}\n{result.english_semantic_query}"}
+            if bilingual:
+                new_text = result.english_semantic_query
+                if CJK.search(new_text) or any(loc not in s["explicit_locations"]
+                                               for loc in explicit_locations(new_text)):
+                    continue
+                updated = {**query, "dense_query": new_text, "sparse_query": new_text}
+            else:
+                updated = {**query, **result.model_dump(), "rerank_query": query["rerank_query"],
+                           "dense_query": f"{query['question']}\n{s['original_question']}\n{result.english_semantic_query}"}
             entry = self._query_entry(s, updated)
             attempts[qid] = attempts.get(qid, 0) + 1
             if query_signature(entry) not in signatures:
@@ -368,12 +472,20 @@ class ReguLensAgent:
                                                    max_chunks=self.config.max_cross_chunks - len(expansions),
                                                    max_depth=self.config.max_cross_depth,
                                                    per_reference=self.config.max_chunks_per_reference))
-        return {"cross_reference_chunks": expansions,
-                "merged_chunks": self._merge(s, s["retrieved_chunks"], expansions)}
+        selection = {}
+        return {"cross_reference_chunks": expansions, "evidence_selection": selection,
+                "merged_chunks": self._merge(s, s["retrieved_chunks"], expansions, selection=selection)}
+
+    def _answer_evidence(self, s):
+        ids = set().union(*(set(row["supporting_chunk_ids"]) for row in s["coverage_assessments"]))
+        rows = [row for row in s["merged_chunks"] if row["chunk_id"] in ids]
+        if self._structural and self._structural.enabled:
+            ids = dict.fromkeys(cid for row in rows for cid in atomic_ids(row))
+            return [self.evidence.get_chunk(cid) for cid in ids]
+        return rows
 
     def _generate(self, s, ask):
-        ids = set().union(*(set(row["supporting_chunk_ids"]) for row in s["coverage_assessments"]))
-        aliases = chunk_aliases(row for row in s["merged_chunks"] if row["chunk_id"] in ids)
+        aliases = chunk_aliases(self._answer_evidence(s))
         excerpts = {alias: source_excerpts(row["text"]) for alias, row in aliases.items()}
         draft = ask("generate", {"original_question": s["original_question"], "objectives": s["sub_queries"],
                                  "evidence": [{"chunk_id": alias, **{key: row[key] for key in COORDINATES},
@@ -401,7 +513,7 @@ class ReguLensAgent:
             return {}
         claims = [AnswerClaim.model_validate({key: value for key, value in row.items() if key != "evidence_chunk_ids"})
                   for row in s["claims"]]
-        eligible = set().union(*(set(row["supporting_chunk_ids"]) for row in s["coverage_assessments"]))
+        eligible = {row["chunk_id"] for row in self._answer_evidence(s)}
         result, citations = verify_claims(claims, eligible,
                                           {q["subquery_id"]: q["question"] for q in s["sub_queries"]},
                                           self.evidence, ask)

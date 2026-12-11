@@ -76,7 +76,7 @@ ReguLens 是一个面向 AI 产品出海欧盟场景的法规检索与合规研�
 
 ```powershell
 conda activate G:\AI\envs\regulens
-cd G:\AI\ReguLens\ReguLens_stage01_starter
+# 在仓库根目录执行
 
 python --version
 # Python 3.11.18
@@ -177,7 +177,7 @@ ReguLens_stage01_starter/
 ├── docs/
 │   ├── handoffs/
 │   │   └── stage_01.md
-│   └── stage_01_cellar_addendum.md
+│   └── handoffs/stage_01.md
 ├── scripts/
 │   ├── check_environment.py
 │   ├── download_sources.py
@@ -628,7 +628,7 @@ Windows 原生开发优先。若后续依赖在 Windows 上不兼容，先说明
 
 ```powershell
 conda activate G:\AI\envs\regulens
-cd G:\AI\ReguLens\ReguLens_stage01_starter
+# 在仓库根目录执行
 
 git status --short
 git log -1 --oneline

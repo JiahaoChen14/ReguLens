@@ -1,0 +1,307 @@
+{
+  "purpose": "Frozen Stage 10 first-retrieval benchmark and Stage 11 verification; paths are repo-relative unless absolute.",
+  "production_defaults": {
+    "path": "config/retrieval.toml",
+    "sha256": "79fdbbb0962b2156f72c66019fb2f82ca539d78e0204786827c511a62939f81b",
+    "contents": {
+      "qdrant": {
+        "url": "http://127.0.0.1:6333",
+        "collection": "regulens_eu_ai_act",
+        "timeout_seconds": 30
+      },
+      "index": {
+        "directory": "data/retrieval"
+      },
+      "embedding": {
+        "path": "G:\\AI\\models\\ReguLens\\bge-m3",
+        "name": "BAAI/bge-m3",
+        "batch_size": 8,
+        "max_length": 1024
+      },
+      "reranker": {
+        "path": "G:\\AI\\models\\ReguLens\\bge-reranker-v2-m3",
+        "name": "BAAI/bge-reranker-v2-m3",
+        "batch_size": 4,
+        "max_length": 1024
+      },
+      "ranking": {
+        "dense_top_k": 20,
+        "bm25_top_k": 20,
+        "rrf_k": 60,
+        "top_k": 5
+      },
+      "structural": {
+        "enabled": false,
+        "max_tokens": 768,
+        "ce_query_mode": "target_query"
+      },
+      "target_planner": {
+        "mode": "legacy"
+      },
+      "evidence": {
+        "recovery": false
+      }
+    }
+  },
+  "benchmark": {
+    "entry": "ReguLensAgent.invoke(question, strategy='E', retrieval_only=True, stop_after_first_retrieval=True)",
+    "common_overrides": {
+      "structural.enabled": true,
+      "structural.ce_query_mode": "target_query"
+    },
+    "arms": {
+      "legacy_agent": {
+        "target_planner.mode": "legacy",
+        "evidence.recovery": false
+      },
+      "bilingual_agent": {
+        "target_planner.mode": "bilingual",
+        "evidence.recovery": false
+      },
+      "recovery_agent": {
+        "target_planner.mode": "bilingual",
+        "evidence.recovery": true
+      }
+    },
+    "historical_planner": {
+      "provider": "ollama",
+      "model": "qwen3:4b"
+    },
+    "run_manifest": {
+      "path": "evaluation/runs/stage10/ab/manifest.json",
+      "sha256": "cdabb6f0c06fbb624db447fd6437eff7563959aaf42af9febc8dd8042035a323",
+      "contents": {
+        "agent_entry": "ReguLensAgent.invoke E retrieval_only via first retrieve",
+        "legacy_model": "qwen3:4b",
+        "legacy_model_replay": false,
+        "agent_replies_sha256": "c88ff0dbcc619ae7e5de4587c190596182e07828649692f6538e19ce25fbbe04",
+        "questions_sha256": "5287f240c760938592609da2ffe65d51561da24273e8614ec645bc34420c63c9",
+        "bilingual_plans_sha256": "95f6ef716af7d2fe93042ddfd9bf1064a41475c04c9a979c7b4b6b7a94f05707",
+        "frozen_cases_sha256": "509bc40c4479750d66d8d65e9168b8ee7ec9968a32b40ec700d95ab24766b180",
+        "atomic_index": {
+          "data_version": "4d1dcc6a4601f5403d203578ae3ea6d4d1926620a7d8746d2e9f6374cd7c6afb",
+          "data_sha256": "92a8623a222e64cf716628c2a940f42c8c69286974f5e65d1a1ee893b7866424",
+          "schema_version": 1,
+          "collection": "regulens_eu_ai_act",
+          "qdrant_url": "http://127.0.0.1:6333",
+          "embedding": {
+            "name": "BAAI/bge-m3",
+            "revision_sha256": "022c2b2942a661709428202d722419e2b1240a4de1e7ff1ee5ece82935128ed2",
+            "max_length": 1024,
+            "pooling": "cls",
+            "l2_normalized": true,
+            "dtype": "float16",
+            "transformers": "5.27.0",
+            "context_format": 1
+          },
+          "physical_collection": "regulens_eu_ai_act__4d1dcc6a4601_b9a84d73c66c",
+          "dimension": 1024,
+          "chunk_count": 1135,
+          "built_at_utc": "2026-12-09T14:20:46.999858+00:00",
+          "embedding_batch_size": 8
+        },
+        "structural_index": {
+          "data_version": "4d1dcc6a4601f5403d203578ae3ea6d4d1926620a7d8746d2e9f6374cd7c6afb",
+          "data_sha256": "92a8623a222e64cf716628c2a940f42c8c69286974f5e65d1a1ee893b7866424",
+          "chunker_version": "1",
+          "max_tokens": 768,
+          "source_offset_format": "formex-itertext-v1",
+          "nodes_sha256": "7c04357142e1f6b282716a65767dc3fa85286df18ced16010b3b5e5e3c4f1adc",
+          "tokenizer_sha256": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+          "schema_version": 1,
+          "collection": "regulens_eu_ai_act_structural",
+          "qdrant_url": "http://127.0.0.1:6333",
+          "embedding": {
+            "name": "BAAI/bge-m3",
+            "revision_sha256": "022c2b2942a661709428202d722419e2b1240a4de1e7ff1ee5ece82935128ed2",
+            "max_length": 1024,
+            "pooling": "cls",
+            "l2_normalized": true,
+            "dtype": "float16",
+            "transformers": "5.27.0",
+            "context_format": 1
+          },
+          "physical_collection": "regulens_eu_ai_act_structural__4d1dcc6a4601_6373598b5f5e",
+          "dimension": 1024,
+          "chunk_count": 920,
+          "built_at_utc": "2026-12-11T11:07:07.383895+00:00",
+          "embedding_batch_size": 8
+        },
+        "atomic_bm25_sha256": "7b62899fcd98cae32eedd4a9f309be6d9340801cb54c6740f9f96e8b1c897d35",
+        "structural_bm25_sha256": "b832e08b629d0d0428bef4e98a283a8d90de1b5666796409279acd63b0a97c4c",
+        "reranker_revision": "5fbe75d0758d918b35f164269c994f6a73bfdad7ce6bac2da096a5f6d1d64f23",
+        "candidate_k": 100,
+        "ce_k": 20,
+        "final_k": 10,
+        "body_tokens": 4096,
+        "rrf_k": 60,
+        "retrieval_completed": {
+          "legacy_agent": 26,
+          "bilingual_agent": 26,
+          "recovery_agent": 26
+        },
+        "agent_config": {
+          "top_k": 10,
+          "article_cap": 3,
+          "max_rewrites": 2,
+          "max_rounds": 6,
+          "max_queries_per_round": 4,
+          "max_retriever_calls": 10,
+          "max_cross_depth": 2,
+          "max_cross_chunks": 6,
+          "max_chunks_per_reference": 2,
+          "max_generation_attempts": 2,
+          "ce_query_mode": "target_query"
+        }
+      }
+    },
+    "index_files": {
+      "atomic": {
+        "dense_manifest": "data/retrieval/regulens_eu_ai_act/manifest.json",
+        "bm25": "data/retrieval/regulens_eu_ai_act/bm25-3ffc148860237fd3aa7b85295097f1637ab0927223279e1b6ac58163da104591.json"
+      },
+      "structural": {
+        "dense_manifest": "data/retrieval/regulens_eu_ai_act_structural/manifest.json",
+        "bm25": "data/retrieval/regulens_eu_ai_act_structural/bm25-f6e7b80f7267eba4507a83bdab140c50cafc6322959a964dbcb964141d81570f.json"
+      }
+    },
+    "frozen_inputs": {
+      "questions_sha256": {
+        "path": "evaluation/runs/rag_stage06/questions_only.json",
+        "sha256": "5287f240c760938592609da2ffe65d51561da24273e8614ec645bc34420c63c9"
+      },
+      "bilingual_plans_sha256": {
+        "path": "evaluation/runs/stage09/ab/plans.jsonl",
+        "sha256": "95f6ef716af7d2fe93042ddfd9bf1064a41475c04c9a979c7b4b6b7a94f05707"
+      },
+      "agent_replies_sha256": {
+        "path": "evaluation/runs/stage10/ab/agent_model_replies.jsonl",
+        "sha256": "c88ff0dbcc619ae7e5de4587c190596182e07828649692f6538e19ce25fbbe04"
+      },
+      "frozen_cases_sha256": {
+        "path": "evaluation/runs/retriever_round1/measured/cases.json",
+        "sha256": "509bc40c4479750d66d8d65e9168b8ee7ec9968a32b40ec700d95ab24766b180"
+      }
+    },
+    "archived_outputs": {
+      "summary.json": {
+        "path": "evaluation/runs/stage10/ab/summary.json",
+        "sha256": "f60d30e9b936826b6bbd2904948f311885e0af52dc5caa796a06e3d552e1ad2b"
+      },
+      "cases.jsonl": {
+        "path": "evaluation/runs/stage10/ab/cases.jsonl",
+        "sha256": "a31e1a6c51911690126a4c70e078df6e284f19530dbbaeb2ae264d6edd4bef76"
+      },
+      "selection_replay.json": {
+        "path": "evaluation/runs/stage10/ab/selection_replay.json",
+        "sha256": "4cb5c83d87dd7d2ea3b1d9f5fc8681e757da4785de212337bff6e653769ece18"
+      },
+      "retrieval_traces.jsonl": {
+        "path": "evaluation/runs/stage10/ab/retrieval_traces.jsonl",
+        "sha256": "7a3d09bb5b97793c4ea05b4c1a4f29f4fb99ca13f3d65a7d11c4c73ffc5d11cd"
+      }
+    },
+    "recovery_metrics": {
+      "candidate": {
+        "full_tracks": 26,
+        "chunk_recall": 1.0,
+        "mrr": 0.767002442002442,
+        "ndcg": 0.4786083963508603
+      },
+      "reranker": {
+        "full_tracks": 25,
+        "chunk_recall": 0.9807692307692307,
+        "mrr": 0.7987179487179488,
+        "ndcg": 0.520998049588821
+      },
+      "final": {
+        "full_tracks": 22,
+        "chunk_recall": 0.9358974358974359,
+        "mrr": 0.8701923076923077,
+        "ndcg": 0.5280776899497974
+      }
+    }
+  },
+  "commands": {
+    "atomic_verify": "& $py -X utf8 scripts/retrieval.py verify",
+    "structural_verify": "& $py -X utf8 scripts/retrieval.py verify --structural",
+    "frozen_replay": "& $py -X utf8 scripts/evaluate_stage10.py --plans evaluation/runs/stage09/ab/plans.jsonl --model-replay evaluation/runs/stage10/ab/agent_model_replies.jsonl --output $out",
+    "unit_tests": "& $py -X utf8 -m unittest discover -s tests -v"
+  },
+  "stage_11_verification": {
+    "python": "3.11.18",
+    "pytorch": "2.11.0+cu128",
+    "cuda_build": "12.8",
+    "gpu": "NVIDIA GeForce RTX 4070",
+    "qdrant": {
+      "title": "qdrant - vector search engine",
+      "version": "1.20.3",
+      "commit": "0e7061a7ad2e0660ca7507ad154eb2e95e6f51c6"
+    },
+    "dependencies": {
+      "qdrant-client": "1.20.0",
+      "transformers": "5.27.0",
+      "safetensors": "0.8.0",
+      "langgraph": "1.3.1",
+      "pydantic": "2.14.4",
+      "httpx": "0.29.0"
+    },
+    "tests": {
+      "passed": 83,
+      "skipped": 1,
+      "failed": 0,
+      "historical_log": {
+        "path": "evaluation/runs/stage10/tests.log",
+        "sha256": "af5af249d50ad2aad73de0409144ddd896ff08b69500e54925d396f16f994baa"
+      },
+      "verification_log": {
+        "path": "evaluation/runs/stage11/verification/tests.log",
+        "sha256": "4550910d59fd1eee20b93d069aea9d56700eca3b1ce159dfc65e34bb9558fea7"
+      }
+    },
+    "replay": {
+      "records_equal": {
+        "summary.json": true,
+        "cases.jsonl": true,
+        "selection_replay.json": true
+      },
+      "sha256_matches": {
+        "summary.json": true,
+        "cases.jsonl": false,
+        "selection_replay.json": false
+      },
+      "tracks": 26,
+      "recovery": {
+        "candidate": {
+          "full_tracks": 26,
+          "chunk_recall": 1.0,
+          "mrr": 0.767002442002442,
+          "ndcg": 0.4786083963508603
+        },
+        "reranker": {
+          "full_tracks": 25,
+          "chunk_recall": 0.9807692307692307,
+          "mrr": 0.7987179487179488,
+          "ndcg": 0.520998049588821
+        },
+        "final": {
+          "full_tracks": 22,
+          "chunk_recall": 0.9358974358974359,
+          "mrr": 0.8701923076923077,
+          "ndcg": 0.5280776899497974
+        }
+      },
+      "reached_first_retrieval": {
+        "legacy_agent": 26,
+        "bilingual_agent": 26,
+        "recovery_agent": 26
+      }
+    },
+    "history_inventory": {
+      "files": 171,
+      "bytes": 519221687,
+      "path_size_and_mtime_sha256": "c36690b00ada9be92808d293a24a039d86f087b0aace724bfce3596dc022f263",
+      "identical_before_and_after": true
+    }
+  }
+}

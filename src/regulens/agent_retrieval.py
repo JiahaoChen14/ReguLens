@@ -8,6 +8,7 @@ from .agent_schema import Location, SubQuery
 from .knowledge import get_chunk
 from .legal_structure import annex_key
 from .retrieval_data import payload
+from .rrf import interleave
 
 
 ARTICLE = re.compile(r"\bArticles?\s+(\d+[a-z]?)(?:\s*\(\s*(\d+[a-z]?)\s*\))?|第\s*(\d+[a-z]?)\s*条(?:\s*第\s*(\d+[a-z]?)\s*款)?", re.I)
@@ -50,7 +51,7 @@ def rule_plan(question, limit):
                   if compare and len(provisions) > 1 else [question])
     return [SubQuery(subquery_id=f"q{i}", question=part, purpose=part, dependencies=[],
                      expected_evidence=part, dense_query=part if part == question else f"{part}\n{question}",
-                     sparse_query=part, rerank_query=part if part == question else f"{part}\n{question}")
+                     sparse_query=part, rerank_query=part)
             for i, part in enumerate(pieces[:limit], 1)]
 
 
@@ -79,20 +80,19 @@ def round_robin(batches, expansions, *, article_cap, top_k):
         extra = [edge["chunk"] for edge in expansions if edge["subquery_id"] == subquery_id]
         if extra:
             rankings.insert(1, extra)
-        streams.append([row for group in zip_longest(*rankings) for row in group if row is not None])
+        streams.append(list(interleave(rankings)))
     merged, seen, counts = [], set(), Counter()
-    for group in zip_longest(*streams):
-        for row in group:
-            if row is None or row["chunk_id"] in seen:
-                continue
-            seen.add(row["chunk_id"])
-            bucket = (row["celex"], row["document_version"], row["article"])
-            if row["article"] and article_cap is not None and counts[bucket] >= article_cap:
-                continue
-            counts[bucket] += 1
-            merged.append({**row, "merged_rank": len(merged) + 1, "retrieval_sources": sources[row["chunk_id"]]})
-            if len(merged) == top_k:
-                return merged
+    for row in interleave(streams):
+        if row["chunk_id"] in seen:
+            continue
+        seen.add(row["chunk_id"])
+        bucket = (row["celex"], row["document_version"], row["article"])
+        if row["article"] and article_cap is not None and counts[bucket] >= article_cap:
+            continue
+        counts[bucket] += 1
+        merged.append({**row, "merged_rank": len(merged) + 1, "retrieval_sources": sources[row["chunk_id"]]})
+        if len(merged) == top_k:
+            return merged
     return merged
 
 

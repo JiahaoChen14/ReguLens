@@ -1,8 +1,13 @@
 """Reciprocal Rank Fusion with per-channel provenance."""
 from dataclasses import dataclass
+from itertools import zip_longest
 
 from .retrieval_config import positive
 from .retrieval_data import IndexStateError
+
+
+def interleave(streams):
+    return (row for group in zip_longest(*streams) for row in group if row is not None)
 
 
 @dataclass

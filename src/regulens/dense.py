@@ -186,9 +186,12 @@ class DenseIndex:
         self.client, self.manifest = client, manifest
 
     def search(self, query, limit, filters, metrics=None):
+        vector, = self.embedder.encode([query], metrics)
+        return self.search_vector(vector, limit, filters, metrics)
+
+    def search_vector(self, vector, limit, filters, metrics=None):
         from qdrant_client import models
 
-        vector, = self.embedder.encode([query], metrics)
         if len(vector) != self.manifest["dimension"]:
             raise IndexStateError("Query embedding dimension differs from the index")
         conditions = [models.FieldCondition(key=key, match=models.MatchValue(value=value))
