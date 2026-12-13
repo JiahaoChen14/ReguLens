@@ -56,3 +56,8 @@ dist/
 /docs/evaluations/reports.md
 /scripts/local/
 /tests/local/
+
+# Legacy local evaluation files
+/tests/test_evaluation.py
+/evaluation/datasets/agent_quality_v1.jsonl
+/evaluation/datasets/agent_quality_v1.manifest.json
