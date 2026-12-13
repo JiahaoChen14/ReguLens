@@ -19,6 +19,19 @@ _COMMON = set("this that does which must regulation shall apply system systems m
               "only have under with from their such they purpose purposes where what should".split())
 
 
+def separate_comparison(question, text, quotes, prior):
+    """A standalone general-rule contrast after the applicable exception was answered."""
+    if _BROAD.search(question) or not re.match(r"作为对照|by contrast|for comparison", text, re.I):
+        return False
+    for special, general in (("lower", "higher"), ("higher", "lower")):
+        rule = re.compile(rf"whichever (?:thereof )?is {special}")
+        if (any(f"whichever is {general}" in fold(q) for q in quotes)
+                and any(rule.search(fold(q)) for q in prior)
+                and not any(rule.search(fold(q)) for q in quotes)):
+            return True
+    return False
+
+
 def _terms(text):
     return {word.rstrip("s") for word in _WORD.findall(fold(text)) if word not in _COMMON}
 

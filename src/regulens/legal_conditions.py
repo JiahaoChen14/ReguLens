@@ -76,9 +76,49 @@ def generation_conditions(assessments, passages, aliases, excerpts):
     return hints
 
 
+def _mentions(term, text):
+    aliases = {"widespread infringement": r"(?:广泛性?|大规模)(?:侵权|违规|违法)",
+               "serious incident": r"严重(?:事件|事故)"}
+    key = fold(term)
+    return key in fold(text) or bool(key in aliases and re.search(aliases[key], text))
+
+
+def unused_definition(frame, question, answer):
+    """Only remove the modifier, never the underlying rule or its timing limits."""
+    if frame["relation"] != "alternative_definition":
+        return False
+    first, second = frame["first"], frame["second"]
+    if not _mentions(first, question) or _mentions(second, question + " " + answer):
+        return False
+    if re.search(r"定义|界定|所称|defined|definition", answer, re.I) or any(
+            ref.article == target.article for target in references(frame["modifier"])
+            for ref in references(answer)):
+        return False
+    return _mentions(first, answer) or bool(re.match(
+        r"^(?:在)?(?:题述|上述|所述)情形下|^in (?:that|this|the stated) case\b", answer.strip(), re.I))
+
+
+def reporting_gap(question, answer, quotes):
+    rule = ("shall be provided immediately, and not later than two days after the provider "
+            "or, where applicable, the deployer becomes aware of that incident")
+    if not any(rule in fold(q) for q in quotes) or not re.search(
+            r"deadline|when|how (?:soon|long)|时限|期限|何时|多久", question, re.I):
+        return ""
+    two_days = r"(?<![\d十百])[两二2]\s*[天日]"
+    if not re.search(r"立即|即刻|马上|immediately", answer, re.I) or not re.search(
+            rf"(?:最迟|不(?:得)?(?:迟|晚)于).{{0,65}}{two_days}|{two_days}(?:以|之)?内"
+            r"|(?:not? later than|within|at most) (?:two|2) days", answer, re.I):
+        return "须保留立即报告和最迟两日的期限。"
+    if not all(re.search(pattern, answer, re.I) for pattern in (
+            r"提供[者方商]|provider", r"部署[者方商]|deployer", r"知悉|获悉|得知|知晓|aware",
+            r"或|\bor\b", r"(?:如|若|在|当).{0,6}适用|适用时|(?:where|if) applicable")):
+        return "须保留起算主体及例外：提供者或（如适用）部署者知悉该事件。"
+    return ""
+
+
 def _misplaced_definition(frame, question, answer):
     # Only veto when the question explicitly selects the unmodified alternative.
-    if fold(frame["first"]) not in fold(question) or fold(frame["second"]) in fold(question):
+    if not _mentions(frame["first"], question) or _mentions(frame["second"], question):
         return False
     target = next(references(frame["modifier"]), None)
     if not target:
@@ -86,13 +126,13 @@ def _misplaced_definition(frame, question, answer):
     for clause in re.split(r"[。;；!?]", answer):
         if target not in references(clause):
             continue
-        if fold(frame["second"]) in fold(clause) and fold(frame["first"]) not in fold(clause):
+        if _mentions(frame["second"], clause) and not _mentions(frame["first"], clause):
             continue
         if re.search(r"并非|不是指|不适用|未定义|并不修饰|does not (?:apply|define)", clause, re.I):
             continue
         # Inspect the event phrase, not a later disjunction between reporting actors.
         parts = re.split(r"或者|或|\bor\b", clause, flags=re.I)
-        if fold(frame["second"]) in fold(parts[0]):
+        if _mentions(frame["second"], parts[0]):
             continue
         if target in references(parts[0]) and re.search(
                 r"定义|所指|所称|界定|所述|\bdefined\b", parts[0], re.I):
@@ -143,7 +183,7 @@ def condition_gap(frames, question, answer):
     return ""
 
 
-def review_gap(frames, verdicts, answer):
+def review_gap(frames, verdicts, answer, question=""):
     """A generic positive verdict cannot override missing or misaligned checks."""
     if len(verdicts) != len(frames):
         return "核验结果未逐项覆盖原文限定，请对照引文检查主张。"
@@ -156,8 +196,9 @@ def review_gap(frames, verdicts, answer):
         if verdict == "not_applicable" and not span:
             if frame["relation"] == "qualification":
                 continue
-            if frame["relation"] == "alternative_definition" and not set(
-                    references(frame["modifier"])).intersection(references(answer)):
+            if (frame["relation"] == "alternative_definition"
+                    and not _mentions(frame["second"], question + " " + answer)
+                    and not set(references(frame["modifier"])).intersection(references(answer))):
                 continue
         return (f'引文 {frame["citation_index"]} 的限定核验未通过'
                 f'（{frame["relation"]}, {verdict}），请核对主张中的对应措辞及归属。')

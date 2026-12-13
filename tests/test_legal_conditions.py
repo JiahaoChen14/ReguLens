@@ -132,7 +132,8 @@ class ConditionHistoryTests(unittest.TestCase):
     def test_all_archived_drafts(self):
         # Per-run generation attempts. 1 means the gates let the positive spy stand.
         for case, expected in {
-            "s08": ("11", "01", "1", "0"), "x03": ("11", "00", "1", "0"),
+            # Both early drafts omit "where applicable" for the deployer.
+            "s08": ("00", "01", "1", "0"), "x03": ("11", "00", "1", "0"),
             "a08": ("0", "1", "1", "1"), "x18": ("0", "0", "1", "1"),
             "x19": ("0", "1", "1", "1"),
         }.items():

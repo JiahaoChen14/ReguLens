@@ -6,10 +6,11 @@ from pydantic import Field
 
 from .agent_schema import EvidenceSupport, Schema
 from .answer_dates import deadline_gap
-from .answer_scope import separate_classification, separate_production_request
+from .answer_scope import separate_classification, separate_comparison, separate_production_request
 from .answer_focus import FEE_GAP, asks_fee_amount, material_checks, missing_points, payer_only, retention_checks
 from .legal_conditions import condition_gap, missing_linked_condition, review_gap, source_conditions
-from .verifier_locations import claim_references, references
+from .legal_conditions import reporting_gap, unused_definition
+from .verifier_locations import asserts_target_rule, claim_references, references
 from .rule_scope import comparison_links, rule_links
 
 
@@ -33,22 +34,48 @@ class ConditionalCrossReferenceSupport(ConditionSupport, CrossReferenceSupport):
     pass
 
 
-def _check_locations(claim, records):
+def _check_locations(claim, records, store=None):
     missing, indirect = [], []
     mentions = {}
+    edges = {}
+    lookup = getattr(type(store), "quoted_references", None)
     for index, cite in enumerate(claim.citations, 1):
         for ref in references(cite.quote, cite.article, cite.paragraph,
                               records[cite.chunk_id].get("definition")):
             mentions.setdefault(ref, index)
+        if lookup:
+            for ref, edge_id in lookup(store, records[cite.chunk_id], cite.quote):
+                mentions.setdefault(ref, index)
+                edges[ref, index] = edge_id
     targets = claim_references(claim.text, [c.model_dump() for c in claim.citations])
     for ref in dict.fromkeys(targets):
         if any(ref.matches(records[cite.chunk_id], cite.quote) for cite in claim.citations):
             continue
         if not ref.unresolved and ref in mentions and (ref.article or ref.annex or ref.recital):
             indirect.append({**ref.location(), "citation_index": mentions[ref]})
+            if edge_id := edges.get((ref, mentions[ref])):
+                indirect[-1]["reference_id"] = edge_id
         else:
             missing.append(ref.location())
-    return missing, indirect
+    return missing, indirect, bool(mentions)
+
+
+def _override_context(claim, frames, details):
+    """Only earlier, verified citations on this objective can establish the base rule."""
+    for frame in frames:
+        if frame["relation"] != "override":
+            continue
+        source = claim.citations[frame["citation_index"] - 1]
+        for sibling, detail in details:
+            if not detail["evidence_support"] or not set(claim.subquery_ids).intersection(sibling.subquery_ids):
+                continue
+            for cite in sibling.citations:
+                if (cite.celex, cite.document_version, cite.article, cite.paragraph) == (
+                        source.celex, source.document_version, source.article, frame["paragraph"]):
+                    return {"base_paragraph": cite.paragraph, "base_quote": cite.quote,
+                            "check": "The base rule was checked separately. Verify only the exception here. "
+                                     "Notwithstanding displaces the identified base rule if the exception's "
+                                     "conditions hold. An exception changing the answer is necessary."}
 
 
 def verify_claims(claims, eligible, objectives, store, assess, by_goal=None, *, original_question=None, excluded=()):
@@ -69,12 +96,13 @@ def verify_claims(claims, eligible, objectives, store, assess, by_goal=None, *, 
                           "source_url": record["source_url"] if exists else None})
         valid = all(c["citation_existence"] and c["retrieval_membership"] and
                     c["citation_correctness"] and c["quote_matches"] for c in cites)
-        unmatched, indirect = _check_locations(claim, records) if valid else ([], [])
+        unmatched, indirect, has_mentions = _check_locations(claim, records, store) if valid else ([], [], False)
         named_goals = set(claim.subquery_ids)
         reason, supported = "引文校验失败或研究目标 ID 无效。", False
         reference_use = None
         failure_kind = "binding"
         gap, frames, verdicts = "", [], []
+        unused = []
         role = None
         outside = any((c.chunk_id, c.quote) in excluded for c in claim.citations)
         if valid and named_goals <= objectives.keys():
@@ -83,6 +111,8 @@ def verify_claims(claims, eligible, objectives, store, assess, by_goal=None, *, 
             if asks_fee_amount(question) and payer_only(quotes):
                 gap, failure_kind = FEE_GAP, "missing_evidence"
             elif gap := deadline_gap(claim.text, quotes):
+                failure_kind = "missing_condition"
+            elif gap := reporting_gap(original_question or question, claim.text, quotes):
                 failure_kind = "missing_condition"
             elif gap := missing_points(claim.text, claim.citations):
                 failure_kind = "binding"
@@ -100,7 +130,9 @@ def verify_claims(claims, eligible, objectives, store, assess, by_goal=None, *, 
                     gap = "回答遗漏引文中的必要限定：" + "、".join(missing_conditions)
                     failure_kind = "missing_condition"
                 elif not unmatched:
-                    gap = condition_gap(frames, question, claim.text)
+                    gap = condition_gap(frames, original_question or question, claim.text)
+                    unused = [f for f in frames if unused_definition(f, original_question or question, claim.text)]
+                    frames = [f for f in frames if f not in unused]
                     for qid in claim.subquery_ids:
                         related = [cite for c in claims if qid in c.subquery_ids for cite in c.citations]
                         gap = gap or missing_linked_condition(
@@ -135,15 +167,20 @@ def verify_claims(claims, eligible, objectives, store, assess, by_goal=None, *, 
                     payload["scope_comparison"] = {
                         "citation_indices": outside_links,
                         "terminology": {"SMC": "small mid-cap enterprise", "SME": "small and medium-sized enterprise"},
-                        "check": "Check both the actor and the provision. A matching actor alone cannot extend a "
+                        "check": "Excluding an unlisted base paragraph follows from a closed list even without "
+                                 "an explicit negative sentence. This comparison answers the scope question. "
+                                 "Check both the actor and the provision. A matching actor alone cannot extend a "
                                  "closed list to an unlisted paragraph. Require the exclusion rationale. "
                                  "Listing the scope is distinct from asserting the content of the listed provisions.",
                     }
             if indirect:
-                payload["cross_references"] = indirect
+                payload["cross_references"] = [{k: v for k, v in ref.items() if k != "reference_id"}
+                                               for ref in indirect]
             schema = CrossReferenceSupport if indirect else EvidenceSupport
             if frames:
                 payload["condition_sources"] = frames
+                if review_scope and (context := _override_context(claim, frames, list(zip(claims, details)))):
+                    payload["scope_check"] = context
                 schema = ConditionalCrossReferenceSupport if indirect else ConditionSupport
             result = assess("verify", payload, schema)
             reason, supported = result.reasoning, result.supported
@@ -153,6 +190,11 @@ def verify_claims(claims, eligible, objectives, store, assess, by_goal=None, *, 
                 failure_kind = None
             if indirect:
                 reference_use = getattr(result, "reference_use", "unclear")
+                if reference_use == "relation_only" and asserts_target_rule(
+                        claim.text, [{k: v for k, v in ref.items() if k != "citation_index"}
+                                     for ref in payload["cross_references"]]):
+                    reference_use = "independent_assertion"
+                    reason = "独立陈述转引目标的规则须直接附引该条款。"
                 if reference_use != "relation_only":
                     if failure_kind not in {"outside_corpus", "missing_evidence"}:
                         failure_kind = "cross_reference"
@@ -160,11 +202,15 @@ def verify_claims(claims, eligible, objectives, store, assess, by_goal=None, *, 
                     supported = False
             if frames:
                 verdicts = [v.model_dump() for v in getattr(result, "condition_checks", [])]
-                if supported and (issue := review_gap(frames, verdicts, claim.text)):
+                if supported and (issue := review_gap(frames, verdicts, claim.text, original_question or question)):
                     supported, failure_kind, reason = False, "missing_condition", issue
             if review_scope:
                 role = getattr(result, "scope_role", None)
-                excess = (separate_classification(original_question, claim.text)
+                prior = [c.quote for previous, detail in zip(claims, details)
+                         if detail["evidence_support"] and named_goals == set(previous.subquery_ids)
+                         for c in previous.citations]
+                excess = (separate_comparison(original_question, claim.text, quotes, prior)
+                          or separate_classification(original_question, claim.text)
                           or separate_production_request(original_question, claim.text, quotes))
                 if excess and (supported or failure_kind == "scope"):
                     role = "independent"
@@ -182,6 +228,15 @@ def verify_claims(claims, eligible, objectives, store, assess, by_goal=None, *, 
             details[-1]["scope_role"] = role
         if frames:
             details[-1].update(condition_sources=frames, condition_checks=verdicts)
+        if unused:
+            details[-1]["not_applicable_conditions"] = unused
+        if unmatched:
+            details[-1]["location_issue"] = "wrong_reference_target" if has_mentions else "location_mismatch"
+        if failure_kind == "missing_condition":
+            issue = next((v["verdict"] for v in verdicts if v["verdict"] in {"misassigned", "omitted"}), None)
+            if gap:
+                issue = "misassigned" if gap.startswith("定义仅修饰") else "omitted"
+            details[-1]["condition_issue"] = issue or "unverified"
         citations.extend(cites)
     missing = sorted(objectives.keys() - supported_goals)
     return {"passed": bool(details) and not missing and all(row["evidence_support"] for row in details),

@@ -152,15 +152,25 @@ def _list_items(text, match, para, point):
     return items, end
 
 
-def references(text, source_article=None, source_paragraph=None, source_definition=None):
+def references(text, source_article=None, source_paragraph=None, source_definition=None,
+               *, claim_sources=None):
     """Quotes use their own source for relative references. Claim scope is clause-local."""
     text = _canonical(text)
     end = 0
     anchors = set()
+    # Claim-only context. Never reinterpret relative references in quoted law.
+    scope = set()
+    repeated = set()
     parent = None
     external = False
     while match := _REFERENCE.search(text, end):
         gap = text[end:match.start()]
+        if claim_sources is not None:
+            boundaries = _BOUNDARY.findall(gap)
+            if ((boundaries and boundaries != [";"]) or _ACT_IN_GAP.search(gap)
+                    or match["recital"] or match["annex"]):
+                scope.clear()
+                repeated.clear()
         if _BOUNDARY.search(gap):
             external = False
             anchors.clear()
@@ -195,6 +205,18 @@ def references(text, source_article=None, source_paragraph=None, source_definiti
             article = _DEFINITIONS_ARTICLE
         if annex or act or article:
             external = bool(act)
+        if claim_sources is not None:
+            if act:
+                scope.clear()
+                repeated.clear()
+            elif article:
+                # A cited address opening an explanation can supersede a bare
+                # article mention, but not competing paragraph-level rules.
+                if (len(scope) == 1 and not repeated and match["para"]
+                        and (article, para) in claim_sources
+                        and re.search(r",\s*(?:因为|由于|because)\s*$", gap)):
+                    scope.clear()
+                scope.add(article)
         if annex or act:
             anchors.clear()
             parent = None
@@ -204,6 +226,22 @@ def references(text, source_article=None, source_paragraph=None, source_definiti
             article = source_article
         elif not owner and len(anchors) == 1:
             article = next(iter(anchors))
+        elif (claim_sources is not None and match["relative"] and not owner and not external
+              and len(scope) == 1 and not point and all(items)):
+            candidate = next(iter(scope))
+            # Across semicolons allow only a restatement of known siblings.
+            if candidate in anchors or all((candidate, n) in repeated for n in items):
+                article = candidate
+        if (claim_sources and not article and match["relative"] and not owner and not external
+                and not point and len(items) == 1 and not anchors
+                and re.fullmatch(r"(?:\s*|.*[;。]\s*)(?:(?:作为对照|相比之下|相应地),\s*)?", text[:match.start()])
+                and re.match(r"\s*对", text[end:])):
+            # A clause-leading paragraph can introduce a directly cited rule
+            # before its object names another article. Never infer a sibling.
+            owners = {a for a, _ in claim_sources}
+            if (len(owners) == 1 and (candidate := next(iter(owners))) and (candidate, para) in claim_sources
+                    and (not scope or any(a == candidate for a, _ in repeated))):
+                article = candidate
 
         if point and not para and not match["article"] and not annex:
             if source_article and article == source_article:
@@ -220,6 +258,8 @@ def references(text, source_article=None, source_paragraph=None, source_definiti
                 article, number = value, None
                 if article and not act:
                     anchors.add(article)
+                    if claim_sources is not None:
+                        scope.add(article)
             # In the pinned Act Article 3 is a list of definitions, not paragraphs.
             definition = article == _DEFINITIONS_ARTICLE and not act
             ref = Reference(article=article, paragraph=None if definition else number, annex=annex,
@@ -231,15 +271,33 @@ def references(text, source_article=None, source_paragraph=None, source_definiti
                   or ((match["number"] or match["label"]) and not definition)
                   or (point and not para and not annex and not match["article"])):
                 ref = replace(ref, unresolved=True)
+            if (claim_sources is not None and ref.article and ref.paragraph
+                    and not (ref.instrument or ref.unresolved)):
+                repeated.add((ref.article, ref.paragraph))
             yield ref
         parent = ref if len(items) == 1 and not act else None
 
 
+def asserts_target_rule(text, indirect):
+    """A provision used as the subject of an obligation needs its own citation."""
+    canonical = _canonical(text)
+    for match in _REFERENCE.finditer(canonical):
+        if not re.match(r"\s*(?:(?:还|另行?|同时|明确|进一步)?(?:要求(?!的)|规定(?!的|之)|禁止(?!的|性)|强制(?!性))"
+                        r"|(?:also |further )?(?:requires?|mandates?|stipulates?|prohibits?)\b)",
+                        canonical[match.end():]):
+            continue
+        ref = next(references(match[0]), None)
+        if ref and ref.location() in indirect:
+            return True
+    return False
+
+
 def claim_references(text, citations):
-    """Only a wholly relative claim can use a unanimous source article."""
-    refs = list(references(text))
+    """Only wholly relative claims may rely on source unanimity alone."""
+    sources = {(c["article"], c.get("paragraph")) for c in citations}
+    refs = list(references(text, claim_sources=sources))
     if refs and all(ref.paragraph and not (ref.article or ref.instrument or ref.unresolved) for ref in refs):
-        articles = {cite["article"] for cite in citations}
+        articles = {article for article, _ in sources}
         if len(articles) == 1 and None not in articles and not _ACT_IN_GAP.search(_canonical(text)):
             return list(references(text, articles.pop()))
     return refs

@@ -137,6 +137,45 @@ class SnapshotEvidence:
     def get_chunk(self, chunk_id):
         return get_chunk(self.snapshot, chunk_id)
 
+    def quoted_references(self, chunk, quote):
+        """Resolve explicit, complete addresses only. Never expand an edge to its children."""
+        text = chunk["text"]
+        if text.count(quote) != 1:
+            return
+        start = text.index(quote)
+        for sid in chunk["source_segment_ids"]:
+            for edge in self.references.get(sid, ()):
+                if edge["source_chunk_id"] != chunk["chunk_id"]:
+                    continue
+                node = self.nodes[edge["target_node_id"]]
+                if (node["document_id"] != chunk["document_id"] or
+                        node["node_type"] not in {"article", "paragraph"}):
+                    continue
+                segment = next((s for s in self.nodes[edge["source_node_id"]]["text_segments"]
+                                if s["segment_id"] == sid), None)
+                raw = edge["reference_text"]
+                # Stage 02 offsets address raw XML text. Rendered list labels may add whitespace.
+                if not segment or segment["raw_text"][edge["start_char"]:edge["end_char"]] != raw:
+                    continue
+                rendered = segment["text"]
+                if text.count(rendered) != 1 or rendered.count(raw) != 1 or segment["raw_text"].count(raw) != 1:
+                    continue
+                offset = text.index(rendered) + rendered.index(raw)
+                end = offset + len(raw)
+                if offset < start or end > start + len(quote) or re.match(
+                        r"\s*(?:\(|,?\s*points?\b|of\s+(?:Article\s+\d|Regulation|Directive))", text[end:], re.I):
+                    continue
+                target = Reference(article=node["article"], paragraph=node["paragraph"])
+                # The extractor also resolves singular labels with coordinated numbers
+                # and parenthesized relative paragraphs missed by the general parser.
+                series = re.fullmatch(r"Article\s+(\d+[a-z]?)\s+(?:or|and)\s+(\d+[a-z]?)", raw, re.I)
+                relative = re.fullmatch(r"paragraphs?\s+\((\d+[a-z]?)\)", raw, re.I)
+                if ((series and not target.paragraph and target.article in series.groups())
+                        or (relative and target == Reference(article=chunk["article"], paragraph=relative[1]))
+                        or (target in references(raw, chunk["article"], chunk["paragraph"])
+                            and target in references(quote, chunk["article"], chunk["paragraph"], chunk.get("definition")))):
+                    yield target, edge["reference_id"]
+
     def has_location(self, location):
         key = (location["kind"], location["number"], location["article"])
         return any(matches_location(chunk, location) for chunk in self.locations.get(key, ()))

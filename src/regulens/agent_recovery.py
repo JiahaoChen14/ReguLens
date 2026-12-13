@@ -71,8 +71,12 @@ def plan_recovery(state, report, project, sent):
         elif kind == "missing_evidence":
             for qid in qids:
                 gaps[qid] = detail["reasoning"]
+        instruction = GUIDANCE[kind]
+        if any(loc.get("kind") == "paragraph" and not loc.get("article")
+               for loc in detail.get("unmatched_claim_locations", [])):
+            instruction += "请依据摘录逐处写全条号和款号，跨条或重复引用时也不要省略条号。"
         issues.append({"kind": kind, "claim": claim["text"], "reason": detail["reasoning"],
-                       "instruction": GUIDANCE[kind], "locations": locations})
+                       "instruction": instruction, "locations": locations})
 
     if report.get("missing_objectives"):
         details = report.get("claims", [])

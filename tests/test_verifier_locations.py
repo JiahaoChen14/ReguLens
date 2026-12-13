@@ -7,7 +7,8 @@ from unittest.mock import Mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from regulens.agent_retrieval import explicit_locations, matches_location
-from regulens.verifier_locations import references
+from regulens.agent_recovery import plan_recovery
+from regulens.verifier_locations import claim_references, references
 from regulens.agent_schema import AnswerClaim, Citation, EvidenceSupport
 from regulens.agent_verifier import CrossReferenceSupport, verify_claims
 
@@ -106,6 +107,48 @@ class VerifierTests(unittest.TestCase):
                 row = self.check_claim(text, cite)
                 self.assertTrue(row["unmatched_claim_locations"])
                 self.assess.assert_not_called()
+
+    def test_repeated_siblings_across_semicolons(self):
+        text = "第99条第4款或第5款：第4款规定金额；第5款另有规定；但第4款和第5款均受限制。"
+        refs = claim_references(text, [FINES.model_dump()])
+        self.assertEqual([(r.article, r.paragraph) for r in refs], [("99", "4"), ("99", "5")] * 3)
+        self.assertTrue(self.check_claim(text, FINES)["cross_references"])
+        self.assertIsNone(list(references(text))[-1].article)
+
+    def test_explanatory_clause_retains_indirect_targets(self):
+        text = "使用第5条禁止的实践，因为第99条第6a款仅适用于第4款和第5款，而题设对应第3款，故适用第3款。"
+        penalty = citation("99", "3", "The practices referred to in Article 5.")
+        row = self.check_claim(text, penalty, FINES)
+        self.assertEqual(row["unmatched_claim_locations"], [])
+        self.assertEqual([(r["article"], r["number"], r["citation_index"])
+                          for r in row["cross_references"]], [(None, "5", 1), ("99", "4", 2), ("99", "5", 2)])
+        self.assertFalse(self.check_claim(text, penalty, FINES, use="unclear")["evidence_support"])
+        self.assertTrue(self.check_claim(text, penalty, citation("99", "6a", "No targets."))[
+            "unmatched_claim_locations"])
+        self.assess.assert_not_called()
+
+    def test_mixed_scope_does_not_guess_from_citations(self):
+        source = citation("8", "1", "See Article 7(1), paragraphs 2 and 3.")
+        for text in ("第7条第1款和第8条第1款均涉及第2款",
+                     "第7条第1款适用，因为第8条第1款也涉及第2款",
+                     "Article 7(1) and Article 8(1) refer to paragraph 2",
+                     "第8条第1款和第2款；第2款适用时还涉及第3款",
+                     "第8条第1款和第2款。第2款另有规定",
+                     "第2款另见第8条第1款",
+                     "第8条第1款和第2款；第7条第1款和第8条第1款涉及第2款"):
+            with self.subTest(text=text):
+                row = self.check_claim(text, source)
+                self.assertTrue(any(r["article"] is None for r in row["unmatched_claim_locations"]))
+                self.assess.assert_not_called()
+
+    def test_ambiguous_location_repair_requests_full_addresses(self):
+        text = "第7条与第8条均涉及第2款"
+        source = citation("8", "2", "See Article 7.")
+        row = self.check_claim(text, source)
+        state = {"claims": [{"text": text, "citations": [source.model_dump()], "subquery_ids": ["q1"]}],
+                 "sub_queries": [{"subquery_id": "q1"}], "graded_chunks": [], "merged_chunks": []}
+        plan = plan_recovery(state, {"claims": [row]}, None, [])
+        self.assertIn("逐处写全条号和款号", plan["issues"][0]["instruction"])
 
     def test_relative_list_cannot_borrow_another_articles_paragraph(self):
         row = self.check_claim("第99条第4款或第5款", citation("99", "4", "A fine."),
