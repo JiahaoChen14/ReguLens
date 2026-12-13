@@ -1,5 +1,7 @@
 # Stage 09 双语目标查询规划
 
+> **Historical** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。
+
 双语策略将 Candidate 完整召回从 **21/26 提高到 24/26**，最终完整召回从 **14/26 提高到 15/26**。四条重点轨均达到最终完整召回。另有 6 条原本完整的轨在 Final@10 退步，平均最终 Chunk Recall 从 75.64% 降至 72.44%，所以本阶段将双语策略保留为显式开启选项，默认继续使用 `legacy`。
 
 | 阶段 | FullRecall · A → B | Chunk Recall · A → B | MRR · A → B | nDCG · A → B |

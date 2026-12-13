@@ -1,5 +1,7 @@
 > 历史记录。本文的德语、双语方案、测试结果及后续开发建议均属于当时的实现。当前范围和入口见 [项目总览](docs/project_overview.md) 与 [英文知识库报告](docs/handoffs/stage_02_english_only.md)。
 
+> **Historical** · 新评测遵循 [Evaluation Framework V2](docs/evaluations/README.md)。
+
 ## Official CELLAR Formex retrieval (verified locally)
 
 The EUR-Lex XML Notice web endpoint returned HTTP 202 with an empty body for both languages in the user's environment. The official Publications Office CELLAR content-negotiation endpoint worked.

@@ -1,5 +1,7 @@
 # Stage 03 · Qdrant 混合检索交接
 
+> **Historical** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。
+
 Windows 11 本机验收于 2026-12-09。Qdrant 1.20.3 已持久化 **1,135 条英文 Chunk**，四种检索模式完成 **88 次真实查询**。两个本地模型均已在 RTX 4070 上推理。初测中 Dense、Hybrid 和 Hybrid + Reranker 均达到 12/12 Top‑5 命中，Hybrid 的 Top‑1 为 10/12，重排后为 7/12。逐次结果包含实际查询、全文、Chunk ID、法条位置、排名、分数、耗时和显存。 [联测原始记录](../evaluations/stage_03_retrieval.json)
 
 ## 架构与数据契约

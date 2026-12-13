@@ -107,3 +107,5 @@ flowchart TD
 - Article Cap 与固定候选上限可能挤出 Gold 段落。后续应在与测试集隔离的开发样本上调整合并策略，并报告每条引文的覆盖变化。
 - 覆盖评估和引文语义支持仍由模型判断。后续可加入人工双标，量化充分性误判与验证漏检，并比较开放式问题和精确条款问题。
 - 兼容 API 路径需要用目标 Provider 运行真实集成。当前本机模型路径和批量推理延迟见实验记录。
+
+> **Historical** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。

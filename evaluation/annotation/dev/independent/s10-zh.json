@@ -1,0 +1,39 @@
+{
+  "question_id": "s10-zh",
+  "user_prompt_sha256": "5fbbd6494b14993d91b953fd1dd845213ca4eb5d3533e0997b04794f9d72803a",
+  "evidence_aliases": {
+    "E1": "27da388c58f98d11e0c778f4128dac5851abe47ab4b6715f48405111ffa9a4e8",
+    "E2": "b95e7b284a61b152ebc943a85f884cb2c1d90836ed4320cd6ecc8a972405a7cf"
+  },
+  "review": {
+    "question": "For AI systems generating synthetic audio, image, video, or text content, what requirements must providers ensure for their outputs?",
+    "answerability": "true",
+    "objectives": "Identify the mandatory machine-readable marking and detectability obligations for synthetic content outputs under Article 50(2).",
+    "dependencies": "None.",
+    "claims": "Providers must ensure outputs are marked in a machine-readable format and detectable as artificially generated or manipulated. Exceptions apply for assistive editing functions, non-substantial alterations of input data/semantics, or lawful authorization for criminal offence detection/prevention/investigation/prosecution.",
+    "evidence": "E2",
+    "answer": "Providers must ensure outputs are marked in a machine-readable format and detectable as artificially generated or manipulated. This obligation does not apply if the AI system performs an assistive function for standard editing, does not substantially alter input data or its semantics, or is authorized by law to detect, prevent, investigate, or prosecute criminal offences.",
+    "open": "None.",
+    "decision": "retain",
+    "citations": [
+      "E2"
+    ]
+  },
+  "response": {
+    "model": "qwen3.5:9b-q4_K_M",
+    "created_at": "2026-12-12T01:45:21.28095Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"question\": \"For AI systems generating synthetic audio, image, video, or text content, what requirements must providers ensure for their outputs?\",\n  \"answerability\": \"true\",\n  \"objectives\": \"Identify the mandatory machine-readable marking and detectability obligations for synthetic content outputs under Article 50(2).\",\n  \"dependencies\": \"None.\",\n  \"claims\": \"Providers must ensure outputs are marked in a machine-readable format and detectable as artificially generated or manipulated. Exceptions apply for assistive editing functions, non-substantial alterations of input data/semantics, or lawful authorization for criminal offence detection/prevention/investigation/prosecution.\",\n  \"evidence\": \"E2\",\n  \"answer\": \"Providers must ensure outputs are marked in a machine-readable format and detectable as artificially generated or manipulated. This obligation does not apply if the AI system performs an assistive function for standard editing, does not substantially alter input data or its semantics, or is authorized by law to detect, prevent, investigate, or prosecute criminal offences.\",\n  \"open\": \"None.\",\n  \"decision\": \"retain\",\n  \"citations\": [\"E2\"]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4037313400,
+    "load_duration": 5612200,
+    "prompt_eval_count": 1727,
+    "prompt_eval_cached_count": 1723,
+    "prompt_eval_duration": 37890000,
+    "eval_count": 250,
+    "eval_duration": 3940423000
+  }
+}

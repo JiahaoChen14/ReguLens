@@ -107,6 +107,48 @@ def classify(element, parent, ancestors):
     return "unknown", None, None
 
 
+class FormexTree(ET.TreeBuilder):
+    """Track structural deletions without renumbering the original XML events."""
+
+    def __init__(self):
+        super().__init__()
+        self.parents = []
+        self.deleted = []
+        self.open_delete = None
+
+    def start(self, tag, attrs):
+        element = super().start(tag, attrs)
+        if self.open_delete and self.parents[-1] is self.open_delete[0]:
+            self.deleted.append((self.parents[-1], element))
+        self.parents.append(element)
+        return element
+
+    def end(self, tag):
+        self.parents.pop()
+        return super().end(tag)
+
+    def pi(self, target, text):
+        if target not in {"CLG.MDFO", "CLG.MDFC"}:
+            return
+        attrs = ET.fromstring(f"<change {text}/>").attrib
+        if target == "CLG.MDFO" and attrs.get("ACTION") == "DELETED":
+            if self.open_delete or attrs.get("LEVEL") != "STRUCTURE" or not self.parents:
+                raise ValueError("Unsupported FORMEX deletion")
+            self.open_delete = self.parents[-1], attrs, len(self.deleted)
+        elif target == "CLG.MDFC" and self.open_delete:
+            parent, opening, start = self.open_delete
+            if attrs["ID"] == opening["IDREF"]:
+                if (attrs["IDREF"] != opening["ID"] or self.parents[-1] is not parent
+                        or start == len(self.deleted)):
+                    raise ValueError("Invalid FORMEX deletion boundary")
+                self.open_delete = None
+
+    def close(self):
+        if self.open_delete:
+            raise ValueError("Unclosed FORMEX deletion")
+        return super().close()
+
+
 def parse_document(root_dir, metadata, sources):
     """Return records and coverage. Metadata stays represented by source nodes."""
     version = metadata.get("formex_prod_seq", metadata["language_version"])
@@ -117,7 +159,8 @@ def parse_document(root_dir, metadata, sources):
     counts = defaultdict(Counter)
     main = None
     for source in sources:
-        root = ET.parse(root_dir / source["path"]).getroot()
+        tree = FormexTree()
+        root = ET.parse(root_dir / source["path"], parser=ET.XMLParser(target=tree)).getroot()
         locations = locators(root)
         assigned = {}
         event_order = {}
@@ -130,6 +173,12 @@ def parse_document(root_dir, metadata, sources):
                 index_events(child)
                 event_order["tail", locations[child]] = len(event_order)
         index_events(root)
+        # Structural retrieval addresses the unmodified file by event order.
+        # Remove only after indexing, before any node, parent text or reference.
+        for parent, obsolete in tree.deleted:
+            if (obsolete.tail or "").strip():
+                raise ValueError("Unexpected mixed content after a FORMEX deletion")
+            parent.remove(obsolete)
         root_parent = main
         if main is None:
             if root.tag == "CONS.ACT":
@@ -217,6 +266,7 @@ def parse_document(root_dir, metadata, sources):
         if claimed != expected:
             raise ValueError(f"Text ownership mismatch: {source['path']}")
         coverage.append(dict(source_file=source["path"], text_runs=sum(expected.values()),
+                             deleted_xml_locations=[locations[e] for _, e in tree.deleted],
                              text_chars=sum(len(v) * n for (_, v, _), n in expected.items())))
     if document["document_kind"] == "original":
         actual = [n["annex"] for n in nodes if n["node_type"] == "annex"]

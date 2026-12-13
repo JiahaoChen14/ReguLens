@@ -18,6 +18,8 @@ Stage 05 的可选 Judge 依赖见 [Stage 05 交接](handoffs/stage_05.md)。依
 
 ## 日常运行
 
+新评测使用[完整 Agent Baseline](evaluations/README.md)。当前知识库为 `34dbf33dcef8…`，两套索引分别有 1,125 和 916 条。下方 Stage 10 冻结复算使用历史快照。
+
 ```powershell
 $py = 'G:/AI/envs/regulens/python.exe'
 & $py -X utf8 scripts/validate_stage01.py
@@ -25,7 +27,7 @@ $py = 'G:/AI/envs/regulens/python.exe'
 & $py -X utf8 scripts/retrieval.py search 'Article 6(2)' --mode bm25 --article 6
 & $py -X utf8 -m unittest discover -s tests -v
 
-$env:OLLAMA_MODEL = 'qwen3:4b'
+$env:OLLAMA_MODEL = 'qwen3.5:9b-q4_K_M'
 & $py -X utf8 scripts/run_agent.py --provider ollama '欧盟人工智能法案第 4 条要求什么？'
 ```
 
@@ -48,7 +50,7 @@ $env:OLLAMA_MODEL = 'qwen3:4b'
 $env:REGULENS_STRUCTURAL_ENABLED = 'true'
 $env:REGULENS_TARGET_PLANNER = 'bilingual'
 $env:REGULENS_EVIDENCE_RECOVERY = 'true'
-$env:OLLAMA_MODEL = 'qwen3:4b'
+$env:OLLAMA_MODEL = 'qwen3.5:9b-q4_K_M'
 & $py -X utf8 scripts/run_agent.py --provider ollama '通用人工智能模型在什么情况下被推定具有系统性风险？'
 
 # 单独回退恢复算法，继续使用双语规划和双索引
@@ -63,7 +65,7 @@ $env:REGULENS_STRUCTURAL_ENABLED = 'false'
 
 ## Stage 10 冻结复算
 
-**使用已有数据和索引。** 活动快照 ID 为 `4d1dcc6a4601f5403d203578ae3ea6d4d1926620a7d8746d2e9f6374cd7c6afb`。保留当时的 BM25 文件、本地 Dense manifest、对应 Qdrant 物理集合和模型目录。精确版本、冻结输入 SHA-256 和测试记录见 [配置与版本快照](reproducibility/stage_10.json)。
+**使用已有数据和索引。** Stage 10 历史快照 ID 为 `4d1dcc6a4601f5403d203578ae3ea6d4d1926620a7d8746d2e9f6374cd7c6afb`。复算入口读取历史 BM25 和 `manifest-<快照ID>.json`，无需切换活动知识库。下方的 verify 检查活动索引，复算入口另行核对历史索引。精确版本、冻结输入 SHA-256 和测试记录见 [配置与版本快照](reproducibility/stage_10.json)。
 
 | 组件 | 固定身份 |
 | --- | --- |
@@ -87,3 +89,5 @@ Get-Content "$out/summary.json"
 此入口使用真实 `ReguLensAgent.invoke`，采用策略 `E`，在首次检索及证据合并后停止。A 为 Legacy，B 为 Bilingual，C 为 Bilingual + Evidence Recovery。三臂均启用 Structural Index 和目标 CE。查看 `summary.json` 的 `recovery_agent`，三个阶段的 `full_tracks` 应为 **26、25、22**，`final.chunk_recall` 应为约 **0.9359**。TOML 的 `ranking.top_k = 5` 是日常直接 Retriever 的默认返回值。本次 Agent 使用自己的 Top-10。
 
 在线重新生成 Legacy 计划时，去掉 `--model-replay`，指定 `--provider ollama` 并设 `OLLAMA_MODEL=qwen3:4b`。核对归档指标时使用上述冻结命令。 [Stage 10 交接](handoffs/stage_10.md) · [归档指标](../evaluation/runs/stage10/ab/summary.json)
+
+> **Active** · 新评测遵循 [Evaluation Framework V2](evaluations/README.md)。

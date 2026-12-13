@@ -4,10 +4,12 @@ from collections.abc import Mapping
 import hashlib
 import json
 from pathlib import Path
+import re
 from tempfile import NamedTemporaryFile
 from uuid import NAMESPACE_URL, uuid5
 
 from .knowledge import active_snapshot, query
+from .knowledge_build import ROOT
 from .legal_structure import annex_key, number_key
 
 KEYWORD_FIELDS = (
@@ -49,6 +51,13 @@ def write_json(path: Path, value) -> None:
 class Corpus:
     path: Path
     sha256: str
+
+    @classmethod
+    def pinned(cls, version):
+        if not re.fullmatch("[a-f0-9]{64}", version):
+            raise ValueError("Invalid pinned corpus")
+        snapshot = ROOT / "data/processed/snapshots" / version
+        return cls(snapshot, hash_file(snapshot / "chunks.jsonl"))
 
     @classmethod
     def active(cls):

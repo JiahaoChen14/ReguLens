@@ -1,0 +1,42 @@
+{
+  "question_id": "s02-en",
+  "user_prompt_sha256": "17fbd51ae087c731aac855810b26cf1a5a8d37c3918139cc6f4ecf59f3f8c179",
+  "evidence_aliases": {
+    "E1": "0bf4e9a21a30327da860493cf94311cd285b9812a3cdb20aa54510cb2100a1e3",
+    "E2": "438decacb00ebb313b7dc991cb22be5f41c7fe5e59eef71a0c2d40b77aefd4de",
+    "E3": "6e9adcf348bc4e76ea80bad33c656d7327ab6f5493961065fa667a809fd7eed8"
+  },
+  "review": {
+    "question": "From what date does the EU AI Act generally apply?",
+    "answerability": "true",
+    "objectives": "Identify the general application date and note phased exceptions.",
+    "dependencies": "E1, E2, E3",
+    "claims": "c1: General application is 2 August 2026; phased exceptions exist in same article.",
+    "evidence": "g1: [E1, E2, E3]",
+    "answer": "The EU AI Act generally applies from 2 August 2026. Phased exceptions apply to specific chapters and articles as detailed in Article 113 (e.g., Chapters I & II from 2 February 2025; other chapters from 2 August 2025 or later dates).",
+    "open": "None.",
+    "decision": "retain",
+    "citations": [
+      "E1",
+      "E2",
+      "E3"
+    ]
+  },
+  "response": {
+    "model": "qwen3.5:9b-q4_K_M",
+    "created_at": "2026-12-12T01:44:53.1953712Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n\"question\": \"From what date does the EU AI Act generally apply?\",\n\"answerability\": \"true\",\n\"objectives\": \"Identify the general application date and note phased exceptions.\",\n\"dependencies\": \"E1, E2, E3\",\n\"claims\": \"c1: General application is 2 August 2026; phased exceptions exist in same article.\",\n\"evidence\": \"g1: [E1, E2, E3]\",\n\"answer\": \"The EU AI Act generally applies from 2 August 2026. Phased exceptions apply to specific chapters and articles as detailed in Article 113 (e.g., Chapters I & II from 2 February 2025; other chapters from 2 August 2025 or later dates).\",\n\"open\": \"None.\",\n\"decision\": \"retain\",\n\"citations\": [\"E1\", \"E2\", \"E3\"]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 3341622000,
+    "load_duration": 7587700,
+    "prompt_eval_count": 1748,
+    "prompt_eval_cached_count": 1744,
+    "prompt_eval_duration": 36238000,
+    "eval_count": 208,
+    "eval_duration": 3247457000
+  }
+}

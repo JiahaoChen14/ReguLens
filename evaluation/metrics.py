@@ -2,6 +2,8 @@
 
 from math import log2
 
+from regulens.dual_retrieval import atomic_ids
+
 
 COVERAGE = ("Covered", "Partially Covered", "Missing", "Conflicting", "Unanswerable")
 SUPPORT = ("Supported", "Partially Supported", "Unsupported", "Contradicted")
@@ -47,7 +49,10 @@ def dcg(grades):
 
 
 def ranking(grades, truth, k):
-    weights = [truth.get(item, 0) for item in grades[:k]]
+    return ranking_weights([truth.get(item, 0) for item in grades[:k]], truth, k)
+
+
+def ranking_weights(weights, truth, k):
     return {"hit_rate": ratio(int(any(weights)), int(bool(truth))),
             "mrr": ratio(next((1 / i for i, grade in enumerate(weights, 1) if grade), 0), int(bool(truth))),
             "ndcg": ratio(dcg(weights), dcg(sorted(truth.values(), reverse=True)[:k]))}
@@ -67,12 +72,18 @@ def retrieval(case, hits, chunks, cutoffs, groups=None):
         location = unit(chunks[cid])
         if location and location[1] == "article":
             articles[location] = max(weight, articles.get(location, 0))
-    ranked = list(dict.fromkeys(hit["chunk_id"] for hit in hits))
+    ranked = list({hit["chunk_id"]: atomic_ids(hit) for hit in hits}.values())
+    seen = set()
+    weights = []
+    for ids in ranked:
+        weights.append(max((labels.get(cid, 0) for cid in ids if cid not in seen), default=0))
+        seen.update(ids)
     results = {}
     for k in cutoffs:
-        prefix_articles = list(dict.fromkeys(location for cid in ranked[:k]
+        prefix = [cid for ids in ranked[:k] for cid in ids]
+        prefix_articles = list(dict.fromkeys(location for cid in prefix
                                              if (location := unit(chunks[cid])) and location[1] == "article"))
-        scores = evidence_scores(groups, ranked[:k]) | ranking(ranked, labels, k)
+        scores = evidence_scores(groups, prefix) | ranking_weights(weights[:k], labels, k)
         article_scores = ranking(prefix_articles, articles, k)
         article_scores["recall"] = ratio(len(set(prefix_articles) & articles.keys()), len(articles))
         results.update({f"{key}@{k}": value for key, value in scores.items()})

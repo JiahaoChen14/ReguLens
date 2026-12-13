@@ -1,23 +1,29 @@
 import json
+from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
-from evaluation.dataset import load_dataset, select_cases
+from evaluation.dataset import load_dataset, release_corpus, select_cases
 from evaluation.diagnostics import corrective_observation, corrective_scores, cross_observations
+from evaluation.efficiency import per_case, summarize
 from evaluation.metrics import citation_facts, coverage_summary, evidence_scores, planning, refusal, retrieval
-from evaluation.ragas_eval import RagasJudge
+from evaluation.ragas_eval import RagasJudge, metric_outcomes, relationship
+from evaluation.replay import load_replay
 from evaluation.reviews import AnswerReview, CaseReview, answer_scores, coverage_pairs
+from evaluation.run import main
 from evaluation.scoring import evaluate
-from regulens.retrieval_data import Corpus
+from evaluation.settings import case_digest
 
 
 class Stage05Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.corpus = Corpus.active()
+        cls.corpus = release_corpus(Path("evaluation/datasets/agent_quality_v1.jsonl"))
         cls.chunks = {chunk["chunk_id"]: chunk for chunk in cls.corpus.chunks()}
-        _, cls.cases = load_dataset(Path("evaluation/datasets/agent_quality_v1.jsonl"), cls.corpus, cls.chunks)
+        cls.release, cls.cases = load_dataset(Path("evaluation/datasets/agent_quality_v1.jsonl"), cls.corpus, cls.chunks)
         cls.by_id = {case.question_id: case for case in cls.cases}
 
     def test_release_and_draft_gate(self):
@@ -160,3 +166,134 @@ class Stage05Tests(unittest.TestCase):
         result = completed.exception.value
         self.assertEqual(result["availability"], "scored")
         self.assertTrue(all(item["value"] == 1.0 for item in result["metrics"].values()))
+
+    def test_historical_dev_replay_formal_path_without_models(self):
+        historical = Path("evaluation/runs/stage05_dev_smoke/observations.json")
+        if not historical.is_file():
+            self.skipTest("Stage 05 local archive is not distributed via Git")
+        payload = historical.read_bytes()
+        records = json.loads(payload)["cases"]
+        ids = [row["question_id"] for row in records]
+        verified = [case.model_copy(update={"verification_status": "Human Verified"}) for case in self.cases]
+        with TemporaryDirectory() as tmp, patch("evaluation.run.load_dataset", return_value=(self.release, verified)), \
+             patch("evaluation.run.ChatModel.from_settings", side_effect=AssertionError("Agent LLM")), \
+             patch("evaluation.run.Retriever", side_effect=AssertionError("Retriever")), \
+             patch.object(RagasJudge, "from_env", side_effect=AssertionError("Judge LLM")):
+            output = Path(tmp) / "replayed"
+            args = ["--replay", str(historical), "--no-judge", "--output", str(output)]
+            for case_id in ids:
+                args.extend(("--id", case_id))
+            self.assertEqual(main(args), 0)
+            result = json.loads((output / "results.json").read_bytes())
+            replayed = json.loads((output / "observations.json").read_bytes())
+        self.assertEqual(len(result["cases"]), 5)
+        self.assertEqual(result["manifest"]["source_dataset"]["dataset_version"], "1.0.0-draft.1")
+        self.assertEqual(result["manifest"]["scoring_dataset"]["dataset_version"], "1.0.0-draft.2")
+        self.assertEqual(result["manifest"]["judge_mode"], "disabled")
+        self.assertTrue(all(row["availability"]["citation"] == "scored" for row in result["cases"]))
+        self.assertEqual({row["question_id"]: row for row in replayed["cases"]},
+                         {row["question_id"]: row for row in records})
+        self.assertEqual(historical.read_bytes(), payload)
+
+    def replay_fixture(self):
+        case = self.by_id["s02-zh"]
+        row = {"question_id": case.question_id, "case_sha256": case_digest(case), "errors": {},
+               "expected": case.model_dump(mode="json"), "retrieval": {"hits": [], "metrics": {}}}
+        manifest = {"stages": ["retrieval"], "knowledge_snapshot": self.corpus.identity,
+                    "retrieval": {"cutoffs": [1]}, "started_at_utc": "2026-12-10T05:12:00Z",
+                    "dataset_version": "1.0.0-draft.1", "dataset_sha256": "a" * 64}
+        return case, {"complete": True, "manifest": manifest, "cases": [row]}
+
+    def test_replay_rejects_missing_stage_fields(self):
+        case, source = self.replay_fixture()
+        source["manifest"]["stages"].append("generation")
+        source["cases"][0].update(agent={"status": "answered", "execution_trace": []})
+        with self.assertRaisesRegex(ValueError, r"s02-zh \[generation\]: missing agent.answer"):
+            load_replay(json.dumps(source).encode(), self.corpus.identity, [case], None, self.release)
+
+    def test_replay_rejects_duplicate_case_id(self):
+        case, source = self.replay_fixture()
+        source["cases"] *= 2
+        with self.assertRaisesRegex(ValueError, "duplicate case ID: s02-zh"):
+            load_replay(json.dumps(source).encode(), self.corpus.identity, [case], None, self.release)
+
+    def test_replay_rejects_snapshot_mismatch(self):
+        case, source = self.replay_fixture()
+        with self.assertRaisesRegex(ValueError, "knowledge snapshot mismatch"):
+            load_replay(json.dumps(source).encode(), {}, [case], None, self.release)
+
+    def test_replay_semantic_gold_requires_exact_authorization(self):
+        case, source = self.replay_fixture()
+        modified = case.model_copy(update={"reference_answer": "A revised annotation."})
+        payload = json.dumps(source).encode()
+        with self.assertRaisesRegex(ValueError, "Gold semantic digest mismatch"):
+            load_replay(payload, self.corpus.identity, [modified], None, self.release)
+        approval = {"source_observations_sha256": sha256(payload).hexdigest(),
+                    "scoring_dataset_sha256": self.release.sha256, "authorized_by": "test reviewer",
+                    "cases": {case.question_id: {"original_case_sha256": case_digest(case),
+                                                "scoring_case_sha256": case_digest(modified),
+                                                "reason": "Fixture annotation revision."}}}
+        _, _, rows, _, _, _ = load_replay(payload, self.corpus.identity, [modified], None, self.release,
+                                          json.dumps(approval).encode())
+        self.assertEqual(rows, source["cases"])
+        approval["source_observations_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "exact observations"):
+            load_replay(payload, self.corpus.identity, [modified], None, self.release, json.dumps(approval).encode())
+
+    def test_efficiency_missing_tokens_and_concurrent_clocks(self):
+        events = [{"node": "retrieve", "duration_ms": 70, "llm_calls": [], "retriever_invocations": 2,
+                   "retrieval_cache_hits": 1},
+                  {"node": "generate", "duration_ms": 30, "llm_calls": [
+                      {"input_tokens": 5, "output_tokens": 2}, {"input_tokens": 7, "output_tokens": None}]}]
+        state = {"execution_trace": events, "status": "answered", "llm_calls": 2, "retriever_calls": 2}
+        records = [{"efficiency": per_case({"agent": state, "agent_wall_ms": 85}, legacy=False)},
+                   {"efficiency": per_case({"agent": state, "agent_wall_ms": 105}, legacy=False)},
+                   {"efficiency": per_case({"agent": dict(state, execution_trace=[
+                       {"node": "retrieve", "llm_calls": []},
+                       {"node": "generate", "llm_calls": [{}]}], llm_calls=1), "duration_ms": 990}, legacy=False)}]
+        summary = summarize(records)
+        self.assertEqual(summary["agent_wall_latency_ms"]["p50"], 85)
+        self.assertEqual(summary["agent_wall_latency_ms"]["p95"], 105)
+        self.assertEqual(summary["agent_wall_latency_ms"]["measured"], 2)
+        self.assertEqual(summary["nodes"]["retrieve"]["latency_ms"]["sum"], 140)
+        self.assertEqual(summary["tokens"]["input"]["complete_per_question"]["mean"], 12)
+        self.assertEqual(summary["tokens"]["output"]["call_coverage"]["value"], 2 / 5)
+        self.assertIsNone(summary["tokens"]["total"]["complete_per_question"]["mean"])
+        self.assertIsNone(records[-1]["efficiency"]["tokens"]["output"]["sum"])
+        self.assertEqual(summary["usage_per_question"]["retrieval_cache_hits"]["mean"], 1)
+
+    def test_corrective_candidates_and_execution_use_observed_selection(self):
+        first = {"subquery_id": "q1", "round": 1, "queries": {"target": {"id": "q1"}}, "hits": []}
+        second = {**first, "round": 2}
+        events = [
+            {"node": "retrieve", "selected_evidence": [{"chunk_id": "structural", "atomic_chunk_ids": ["a"]}],
+             "retrieved_chunks": [first]},
+            {"node": "correct", "rewrite_count": 1, "pending_queries": [{"subquery_id": "q1", "target": {"id": "q1"}}]},
+            {"node": "retrieve", "selected_evidence": [{"chunk_id": "structural", "atomic_chunk_ids": ["a", "b"]}],
+             "retrieved_chunks": [second]},
+        ]
+        state = {"execution_trace": events, "coverage_assessments": [], "status": "answered"}
+        with patch("evaluation.diagnostics.round_robin", side_effect=AssertionError("legacy merge")):
+            correction = corrective_observation(state, {}, observed_selection=True)
+        self.assertEqual((correction["before_ids"], correction["after_ids"]), (["a"], ["a", "b"]))
+        self.assertEqual(correction["rewrite_batches"], [second])
+        retried = per_case({"agent": state}, legacy=False)["retries"]
+        self.assertEqual(retried["retrieval_rewrite_rate"]["value"], 1)
+        self.assertEqual(retried["actual_corrective_retrieval_execution_rate"]["value"], 1)
+        second["reused_from_round"] = 1
+        reused = per_case({"agent": state}, legacy=False)["retries"]
+        self.assertEqual(reused["corrective_retrieval_trigger_rate"]["value"], 1)
+        self.assertEqual(reused["actual_corrective_retrieval_execution_rate"]["value"], 0)
+
+    def test_judge_identity_and_metric_failure_denominators(self):
+        self.assertEqual(relationship({"model": "original", "model_digest": "a"}, "alias", {"model_digest": "a"}),
+                         "Self-evaluation")
+        self.assertEqual(relationship({"model": "original"}, "alias", {}), "independence unverified")
+        self.assertIn("independent", relationship({"model": "original", "model_digest": "a", "model_family": "one"},
+                                                  "other", {"model_digest": "b", "model_family": "two"}))
+        rows = [{"details": {"ragas": {"metrics": {"faithfulness": result}}}} for result in
+                ({"value": .8}, {"error_type": "TimeoutError"}, {"skip": "missing applicable context"})]
+        summary = metric_outcomes([*rows, {}])["faithfulness"]
+        self.assertEqual(summary["success_rate"], .5)
+        self.assertEqual(summary["failures"], {"TimeoutError": 1})
+        self.assertEqual(summary["not_dispatched"], 1)

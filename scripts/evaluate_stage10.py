@@ -56,7 +56,8 @@ def regression(output, frozen, provider, model_replay):
     if any(replay_rows[key(row)]["question"] != row["question"] for row in questions):
         raise ValueError("Frozen question text differs")
     base = load_retrieval_config()
-    common = replace(base, structural=replace(base.structural, enabled=True, ce_query_mode="target_query"))
+    common = replace(base, replay_snapshot=historical["atomic_index"]["data_version"],
+                     structural=replace(base.structural, enabled=True, ce_query_mode="target_query"))
     if common.rrf_k != 60 or common.reranker.max_length != historical["reranker_max_length"]:
         raise ValueError("Stage 09 ranking configuration differs")
     model = None if model_replay else ChatModel.from_settings(provider)

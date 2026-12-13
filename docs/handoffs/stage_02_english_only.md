@@ -92,3 +92,5 @@ incoming = get_references(db, article_6["node_id"], incoming=True)
 ```
 
 `query()` 默认返回整合版的可检索 Chunk，`all_versions=True` 可同时读取整合版和 Recitals。节点的 `source_file`、`source_xml_locator` 和 `raw_file_hash` 可供引文核对。`get_references()` 默认只查当前节点直接拥有的引用，可遍历子树汇总整条 Article。
+
+> **Active** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。

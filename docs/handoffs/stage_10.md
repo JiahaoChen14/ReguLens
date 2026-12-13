@@ -1,5 +1,7 @@
 # Stage 10 证据覆盖与排序恢复
 
+> **Historical** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。
+
 同一 Agent 首轮路径下，Final@10 FullRecall 为 **8/26（Legacy A）、15/26（Bilingual B）、22/26（恢复 C）**。四条 Stage 09 重点轨在 C 的最终证据命中为 m12/en 5/5、m12/zh 5/5、x71/zh 2/2、m03/zh 2/2。恢复仍采用显式开关。评测覆盖冻结集的首轮检索，生产默认保留 Legacy。
 
 | 阶段 | FullRecall A / B / C | Chunk Recall A / B / C | MRR A / B / C | nDCG A / B / C |

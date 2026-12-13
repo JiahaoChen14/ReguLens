@@ -1,5 +1,7 @@
 # ReguLens Stage 05 交接
 
+> **Superseded** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。
+
 Stage 05 在原有 Retriever 和 LangGraph 外增加独立的数据、指标、回放和导出层。法规来源是固定的 EUR-Lex 英文整合快照 `02024R1689-20260727`，Document Version 按快照字段记为 `001.001.0`。运行时校验数据文件 SHA-256、Stage 03.2 来源 SHA-256、活动知识快照及每项法条原文定位。原有历史文件及其计算口径在前后核对中一致。 [协议与标注规范](../evaluations/stage_05_protocol.md) · [真实联测及历史审计](../evaluations/stage_05_report.md)
 
 ## 数据交付

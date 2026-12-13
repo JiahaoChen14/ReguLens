@@ -110,10 +110,17 @@ def select_evidence(rows, tokenizer, top_k, *, metrics=None):
     return final, tokens
 
 
-def select_covered_evidence(rows, tokenizer, top_k, *, metrics=None):
+def select_covered_evidence(rows, tokenizer, top_k, *, metrics=None, reserved=(), preferred=()):
     """Choose distinct atoms using local CE rank and diminishing coverage gain."""
+    # Previously selected support already fit this budget together. Keep it
+    # inside the same atom/token accounting even if new lanes push it past CE_K.
+    reserved = set(reserved)
+    preferred = set(preferred)
+    protected = reserved | preferred
     remaining = []
-    for position, row in enumerate(rows[:CE_K], 1):
+    for position, row in enumerate(rows, 1):
+        if position > CE_K and row["chunk_id"] not in protected:
+            continue
         links = [(source.get("rank", 1), source["subquery_id"]) for source in row["retrieval_sources"]]
         best = min((rank for rank, _ in links), default=CE_K)
         objectives = {goal for rank, goal in links if rank == best}
@@ -131,7 +138,8 @@ def select_covered_evidence(rows, tokenizer, top_k, *, metrics=None):
         def priority(item):
             position, row, rank, objectives, unit, atoms, cost = item
             covered = min((goals[goal] for goal in objectives), default=0)
-            return (rank * (1 + covered) * (1 + units[unit]),
+            return (row["chunk_id"] not in reserved, row["chunk_id"] not in preferred,
+                    rank * (1 + covered) * (1 + units[unit]),
                     not (row.get("article") or row.get("annex")), -len(atoms), position)
 
         choice = min(remaining, key=priority)

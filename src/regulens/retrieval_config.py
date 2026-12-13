@@ -40,9 +40,15 @@ class RetrievalConfig:
     structural: StructuralConfig = StructuralConfig()
     target_planner: str = "legacy"
     evidence_recovery: bool = False
+    # Only historical replay can opt in. Never set from production TOML or env.
+    replay_snapshot: str | None = None
 
     @property
     def manifest(self) -> Path:
+        if self.replay_snapshot:
+            if not re.fullmatch("[a-f0-9]{64}", self.replay_snapshot):
+                raise ValueError("Invalid replay snapshot")
+            return self.directory / self.collection / f"manifest-{self.replay_snapshot}.json"
         return self.directory / self.collection / "manifest.json"
 
 

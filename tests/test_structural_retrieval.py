@@ -6,6 +6,7 @@ import sys
 from threading import Barrier
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +18,11 @@ from regulens.retrieval_data import Corpus, contextual_text
 from regulens.retrieval_targets import question_targets
 from regulens.rrf import Candidate
 from regulens.structural_chunks import make_structural_chunks
+from evaluation.generation import generation_observation
+from evaluation.metrics import retrieval
+from evaluation.run import observe
+from test_agent import MemoryStore, MockModel
+from test_bilingual_targets import QUESTION, TARGET
 
 
 class StructuralRetrievalTests(unittest.TestCase):
@@ -91,6 +97,59 @@ class StructuralRetrievalTests(unittest.TestCase):
         agent.evidence = SimpleNamespace(get_chunk=self.atoms.__getitem__)
         state = {"merged_chunks": kept, "coverage_assessments": [{"supporting_chunk_ids": [row["chunk_id"]]}]}
         self.assertEqual([atom["chunk_id"] for atom in agent._answer_evidence(state)], row["atomic_chunk_ids"])
+
+    def test_stage10_c_generator_requests_and_retry_use_actual_atomic_evidence(self):
+        class BilingualModel(MockModel):
+            def bilingual_targets(self, _):
+                return {"targets": [TARGET]}
+
+            def verify(self, _):
+                return {"supported": len(self.inputs["verify"]) > 1, "reasoning": "checked", "scope_role": "direct"}
+
+        structural = next(row for row in self.passages if len(row["atomic_chunk_ids"]) > 1)
+        atom_ids = structural["atomic_chunk_ids"]
+        config = SimpleNamespace(target_planner="bilingual", evidence_recovery=True,
+                                 structural=SimpleNamespace(enabled=True, ce_query_mode="target_query"),
+                                 embedding=SimpleNamespace(path=Path("unused")))
+
+        def search(question, targets, *, top_k, metrics):
+            self.assertEqual(question, QUESTION)
+            self.assertEqual(list(targets), ["q1"])
+            metrics.update(ranking=[structural], target_rankings={"q1": {"ranking": [
+                {"chunk_id": structural["chunk_id"], "rank": 1, "score": .95}]}})
+
+        model = BilingualModel()
+        retriever = SimpleNamespace(config=config, retrieve_objectives=search)
+        agent = ReguLensAgent(retriever, model, evidence=MemoryStore([self.atoms[cid] for cid in atom_ids]))
+        case = SimpleNamespace(question_id="test", question=QUESTION,
+                               model_dump=lambda **_: {"document_version": "001.001.0"})
+        tokenizer = SimpleNamespace(encode=lambda text, **_: SimpleNamespace(ids=text.split()))
+        with patch("regulens.agent.tokenizer_at", return_value=tokenizer):
+            observed = observe(case, {"generation", "corrective"}, retriever, agent, "E", [1],
+                               "hybrid_rerank", self.atoms, {"top_k": 10, "article_cap": 1})
+        state = observed["agent"]
+        self.assertEqual(state["status"], "answered")
+        self.assertEqual(state["target_planning"]["status"], "planned")
+        self.assertGreater(observed["agent_wall_ms"], 0)
+        self.assertEqual([row["chunk_id"] for row in state["merged_chunks"]], [structural["chunk_id"]])
+        first, second = observed["generation_attempts"]
+        self.assertEqual([item["request"] for item in (first, second)], model.inputs["generate"])
+        self.assertEqual(first["atomic_mapping"], {structural["chunk_id"]: atom_ids})
+        self.assertEqual(first["projection_inputs"][0]["source_spans"], structural["source_spans"])
+        self.assertEqual([row["chunk_id"] for row in observed["generation_context"]], atom_ids)
+        self.assertEqual(first["source_evidence"]["c1"], self.atoms[atom_ids[0]])
+        self.assertEqual(first["evidence_selection"]["mode"], "coverage")
+        self.assertFalse(first["verifier_feedback"]["passed"])
+        self.assertEqual(second["request"]["previous_verification"], first["verifier_feedback"])
+        self.assertEqual(second["context_delta"]["changed_chunk_ids"], [])
+        self.assertTrue(second["verifier_feedback"]["passed"])
+        roundtrip = json.loads(json.dumps(state))
+        self.assertEqual(generation_observation(roundtrip)["generation_attempts"], [first, second])
+        self.assertEqual(observed["corrective"]["before_ids"], atom_ids)
+        gold = SimpleNamespace(answerable=True, expected_evidence_groups=[
+            SimpleNamespace(role="required", group_id="g1", alternatives=[atom_ids])])
+        scores = retrieval(gold, [structural], self.atoms, [1])
+        self.assertEqual(scores["full_recall@1"]["value"], 1)
 
     def test_indexes_search_concurrently_with_one_query_vector(self):
         barrier = Barrier(2, timeout=5)

@@ -1,5 +1,7 @@
 > 历史记录。本文的德语、双语方案、测试结果及后续开发建议均属于当时的实现。当前约定见 [README](../../README.md)、[AGENTS.md](../../AGENTS.md) 和 [英文知识库报告](stage_02_english_only.md)。
 
+> **Historical** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。
+
 # ReguLens — Stage 01 Handoff
 
 **阶段名称：** 环境部署、项目初始化与官方法规资料获取  

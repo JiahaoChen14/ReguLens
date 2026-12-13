@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from regulens.knowledge_build import ROOT
-from regulens.retrieval_data import hash_file
+from regulens.retrieval_data import Corpus, hash_file
 
 
 UPSTREAM = ROOT / "data/evaluation/external/eu_ai_act_qa_bilingual"
@@ -28,6 +28,22 @@ class Release(Record):
     sha256: str
     corpus: dict[str, str]
     upstream_sha256: dict[str, str]
+
+
+Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class CaseRebinding(Record):
+    original_case_sha256: Digest
+    scoring_case_sha256: Digest
+    reason: Text
+
+
+class Rebinding(Record):
+    source_observations_sha256: Digest
+    scoring_dataset_sha256: Digest
+    authorized_by: Text
+    cases: dict[str, CaseRebinding] = Field(min_length=1)
 
 
 class Review(Record):
@@ -151,6 +167,12 @@ class Case(Record):
         return self
 
 
+def release_corpus(path: Path):
+    """Historical validation/replay uses the exact release, never the live pointer."""
+    release = Release.model_validate_json(path.with_suffix(".manifest.json").read_bytes())
+    return Corpus.pinned(release.corpus["data_version"])
+
+
 def load_dataset(path: Path, corpus, chunks):
     release = Release.model_validate_json(path.with_suffix(".manifest.json").read_bytes())
     if release.sha256 != hash_file(path) or release.corpus != corpus.identity:
@@ -186,6 +208,8 @@ def load_dataset(path: Path, corpus, chunks):
 
 
 def select_cases(cases, split, capture=False, question_ids=(), diagnostic=None):
+    if len(question_ids) != len(set(question_ids)):
+        raise ValueError("Duplicate requested question ID")
     if capture and split == "test":
         raise ValueError("Draft capture is limited to the development split")
     selected = [case for case in cases if case.split == split

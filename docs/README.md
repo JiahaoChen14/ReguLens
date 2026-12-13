@@ -1,5 +1,9 @@
 # ReguLens 文档
 
+[Stage 12.4 知识库修复与 Baseline 实测](handoffs/stage_12_4.md) · [运行入口](evaluations/README.md)
+
+> **Active** · 新评测遵循 [Python 指标与 Codex 离线评分流程](evaluations/README.md)。 [Stage 12.3 交接](handoffs/stage_12_3.md) · [12.1](handoffs/stage_12_1.md) · [12.2A](handoffs/stage_12_2A.md) · [12.2B](handoffs/stage_12_2B.md) · [12.2C](handoffs/stage_12_2C.md)
+
 | 想了解什么 | 入口 |
 | --- | --- |
 | 解决的问题、语料范围和项目状态 | [项目总览](project_overview.md) |

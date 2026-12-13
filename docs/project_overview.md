@@ -18,7 +18,9 @@ ReguLens 帮助读者在长篇法规中找到回答一个问题所需的多处�
 | --- | --- |
 | 已实现，默认路径 | FORMEX 入库和法律坐标、Atomic 检索、BGE-M3 / BM25 / RRF / Cross-Encoder、LangGraph 规划与证据审核、受限改写和内部交叉引用、英文逐字引文验证 |
 | 已实现，显式开启 | Structural Index、Bilingual Target Planner、Evidence Recovery。Stage 10 最终结果使用三项开关及冻结双语计划 |
-| 已实现评测工具，正式评估待完成 | 独立标注签核、人工语义复核和 Judge 接口已有约定或入口。独立签核的正式测试结果以及新配置的完整 Agent 回答质量仍待测 |
+| 当前评测 | Python 计算确定性指标，Codex 在会话中逐题评分。Dev 已复评，Test 保持锁定。见[运行入口](evaluations/README.md) |
 | 当前范围外 | GDPR 等其他法规、实时版本同步与外部法律引用自动扩展 |
 
 项目以 Python、SQLite/JSONL、Qdrant、PyTorch/Transformers 和 LangGraph 为主。本地检索使用 BGE 权重，Agent 规划和证据审核支持 Ollama 或兼容接口。实测结论及剩余缺失见 [实验历程](experiments.md) 和 [收尾交接](handoffs/stage_11.md)。
+
+> **Active** · 新评测遵循 [Evaluation Framework V2](evaluations/README.md)。

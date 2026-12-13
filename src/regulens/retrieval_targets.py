@@ -6,6 +6,7 @@ from pydantic import Field, model_validator
 
 from .agent_retrieval import explicit_locations
 from .agent_schema import Schema
+from .rule_scope import actors
 
 TARGET_RETRY = "\nThe first response failed validation. Return a corrected plan."
 CJK = re.compile(r"[\u3400-\u9fff]")
@@ -64,6 +65,18 @@ def _numerals(text):
     text = re.sub(r"(?i)(\d+(?:\.\d+)?)\s*(?:[x×*]\s*10\s*\^\s*|e\+?)\s*(\d+)",
                   r"\1×10^\2", text)
     return set(re.findall(r"\d+(?:\.\d+)?", text))
+
+
+def rewrite_rejection(text, question, locations):
+    if CJK.search(text) or not re.search(r"[A-Za-z]", text):
+        return "non_english"
+    if any(loc not in locations for loc in explicit_locations(text)):
+        return "new_location"
+    if _numerals(text) - _numerals(question):
+        return "new_number"
+    if actors(question) and set(actors(text)) - set(actors(question)):
+        return "actor_mismatch"
+    return None
 
 
 def validate_plan(question, language, plan):
@@ -170,7 +183,7 @@ def refine_target_query(question, target):
     if kind in {"classification", "prohibition"} and HIRING.search(question) and RISK.search(objective):
         return "AI systems classified as high-risk employment recruitment selection of natural persons analyse and filter job applications"
     if kind == "penalty" and RISK.search(question):
-        articles = [ref["number"] for ref in explicit_locations(text) if ref["kind"] == "article"]
+        articles = [ref["number"] for ref in explicit_locations(text) if ref["kind"] == "article" and not ref.get("instrument")]
         if len(articles) == 1:
             return f"administrative fines non-compliance with obligations of providers of high-risk AI systems Article {articles[0]}"
     if kind == "applicability_date" and START.search(question) and RISK.search(objective):

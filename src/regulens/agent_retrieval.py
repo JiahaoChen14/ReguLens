@@ -6,46 +6,47 @@ import re
 
 from .agent_schema import Location, SubQuery
 from .knowledge import get_chunk
-from .legal_structure import annex_key
 from .retrieval_data import payload
 from .rrf import interleave
+from .verifier_locations import Reference, references
 
 
-ARTICLE = re.compile(r"\bArticles?\s+(\d+[a-z]?)(?:\s*\(\s*(\d+[a-z]?)\s*\))?|第\s*(\d+[a-z]?)\s*条(?:\s*第\s*(\d+[a-z]?)\s*款)?", re.I)
-PARAGRAPH = re.compile(r"\bParagraphs?\s+(\d+[a-z]?)|第\s*(\d+[a-z]?)\s*款", re.I)
-ANNEX = re.compile(r"\bAnnex(?:es)?\s+([IVXLCDM]+|\d+)\b|附件\s*([IVXLCDM]+|\d+)", re.I)
 SPLIT = re.compile(r"[;；?？]\s*|\band\s+(?=(?:what|when|who|how|which|whether|under what)\b)|[，,]\s*(?:以及|并且|另外)", re.I)
 FOLLOW_UP = re.compile(r"(?:what|when|who|how|which|whether|under what)\b|.*(?:什么|哪些|如何|是否|何时|义务|条件)", re.I)
 
 
 def explicit_locations(question):
     locations = []
-    attached = []
-    for match in ARTICLE.finditer(question):
-        en, en_para, zh, zh_para = match.groups()
-        article = (en or zh).lower()
-        locations.append(Location(kind="article", number=article))
-        if en_para or zh_para:
-            locations.append(Location(kind="paragraph", number=(en_para or zh_para).lower(), article=article))
-            attached.append(match.span())
-    for match in PARAGRAPH.finditer(question):
-        if not any(start <= match.start() < end for start, end in attached):
-            locations.append(Location(kind="paragraph", number=(match[1] or match[2]).lower()))
-    for match in ANNEX.finditer(question):
-        locations.append(Location(kind="annex", number=annex_key(match[1] or match[2])))
-    return list({(r.kind, r.article, r.number): r.model_dump() for r in locations}.values())
+    for ref in references(question):
+        if ref.unresolved:
+            continue
+        if ref.article and not ref.instrument:
+            article = Location(kind="article", number=ref.article, article=None).model_dump(exclude_unset=True)
+            if article not in locations:
+                locations.append(article)
+        location = ref.location()
+        if location["number"] and location not in locations:
+            locations.append(Location(**location).model_dump(exclude_unset=True))
+    return locations
 
 
 def matches_location(chunk, location):
-    return (chunk.get(location["kind"]) == location["number"]
-            and (location["article"] is None or chunk.get("article") == location["article"]))
+    # An unanchored paragraph can guide search but cannot prove coverage.
+    kind = location["kind"]
+    fields = {"article": location["article"], kind: location["number"]}
+    point = location.get("point")
+    if kind == "annex" and point and point.isdigit():
+        fields["annex_point"] = point
+        point = location.get("subpoint")
+    return Reference(**fields, point=point, instrument=location.get("instrument")).matches(chunk)
 
 
 def rule_plan(question, limit):
     """Split explicit follow-up objectives and provision comparisons without model calls."""
     pieces = [part.strip() for part in SPLIT.split(question) if part.strip()]
     if len(pieces) < 2 or not all(FOLLOW_UP.match(part) for part in pieces[1:]):
-        provisions = [r for r in explicit_locations(question) if r["kind"] in {"article", "annex"}]
+        provisions = [r for r in explicit_locations(question) if r["kind"] in {"article", "annex"}
+                      and not r.get("instrument")]
         compare = re.search(r"\b(compare|difference|distinguish)\b|比较|区别|对比", question, re.I)
         pieces = ([f"{question} ({r['kind'].title()} {r['number']})" for r in provisions]
                   if compare and len(provisions) > 1 else [question])
@@ -103,18 +104,20 @@ class SnapshotEvidence:
         self.snapshot = snapshot
         self.references = defaultdict(list)
         self.targets = defaultdict(list)
-        self.locations = set()
+        self.locations = defaultdict(list)
         self.nodes = {row["node_id"]: row for row in self._rows("legal_nodes")}
         segments = {seg["segment_id"]: node_id for node_id, node in self.nodes.items()
                     for seg in node["text_segments"]}
         for chunk in self._rows("chunks"):
             if not chunk["retrievable"] or chunk["language"] != "en":
                 continue
-            for kind in ("article", "paragraph", "annex"):
+            for kind in ("article", "paragraph", "annex", "recital"):
                 if chunk[kind]:
-                    self.locations.add((kind, chunk[kind], None))
+                    self.locations[kind, chunk[kind], None].append(chunk)
+            if chunk.get("definition") and chunk["article"]:
+                self.locations["definition", chunk["definition"], chunk["article"]].append(chunk)
             if chunk["paragraph"] and chunk["article"]:
-                self.locations.add(("paragraph", chunk["paragraph"], chunk["article"]))
+                self.locations["paragraph", chunk["paragraph"], chunk["article"]].append(chunk)
             node_ids = {chunk["source_node_id"], *(segments.get(s) for s in chunk["source_segment_ids"])}
             targets = set()
             for node_id in node_ids:
@@ -135,7 +138,8 @@ class SnapshotEvidence:
         return get_chunk(self.snapshot, chunk_id)
 
     def has_location(self, location):
-        return (location["kind"], location["number"], location["article"]) in self.locations
+        key = (location["kind"], location["number"], location["article"])
+        return any(matches_location(chunk, location) for chunk in self.locations.get(key, ()))
 
     def expand(self, sources, subquery_id, previous, *, max_chunks, max_depth, per_reference):
         if max_chunks <= 0:

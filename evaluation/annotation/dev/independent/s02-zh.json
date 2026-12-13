@@ -1,0 +1,42 @@
+{
+  "question_id": "s02-zh",
+  "user_prompt_sha256": "42358961f2bba96c51526bf21957e394f93387510acb81f8131957eb2377c183",
+  "evidence_aliases": {
+    "E1": "0bf4e9a21a30327da860493cf94311cd285b9812a3cdb20aa54510cb2100a1e3",
+    "E2": "438decacb00ebb313b7dc991cb22be5f41c7fe5e59eef71a0c2d40b77aefd4de",
+    "E3": "6e9adcf348bc4e76ea80bad33c656d7327ab6f5493961065fa667a809fd7eed8"
+  },
+  "review": {
+    "question": "欧盟《人工智能法案》一般自哪一天起适用？",
+    "answerability": "true",
+    "objectives": "确定法规的一般生效日期及分阶段适用的例外情况。",
+    "dependencies": "需区分公布后第二十日（一般生效）与具体条文规定的特定日期（分阶段适用）。",
+    "claims": "c1: 适用的一般日期为 2026 年 8 月 2 日，分阶段适用的例外见同条后续规定。",
+    "evidence": "E1 (art_113, chunk g1): 'It shall apply from 2 August 2026.' E2 (art_113): 规定生效日期为公布后第二十日。E3 (art_113): 详细列出各章节的具体适用日期及例外。",
+    "answer": "适用的一般日期为 2026 年 8 月 2 日，分阶段适用的例外见同条后续规定。",
+    "open": "无。",
+    "decision": "retain",
+    "citations": [
+      "E1",
+      "E2",
+      "E3"
+    ]
+  },
+  "response": {
+    "model": "qwen3.5:9b-q4_K_M",
+    "created_at": "2026-12-12T01:44:49.8367942Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n\"question\": \"欧盟《人工智能法案》一般自哪一天起适用？\",\n\"answerability\": \"true\",\n\"objectives\": \"确定法规的一般生效日期及分阶段适用的例外情况。\",\n\"dependencies\": \"需区分公布后第二十日（一般生效）与具体条文规定的特定日期（分阶段适用）。\",\n\"claims\": \"c1: 适用的一般日期为 2026 年 8 月 2 日，分阶段适用的例外见同条后续规定。\",\n\"evidence\": \"E1 (art_113, chunk g1): 'It shall apply from 2 August 2026.' E2 (art_113): 规定生效日期为公布后第二十日。E3 (art_113): 详细列出各章节的具体适用日期及例外。\",\n\"answer\": \"适用的一般日期为 2026 年 8 月 2 日，分阶段适用的例外见同条后续规定。\",\n\"open\": \"无。\",\n\"decision\": \"retain\",\n\"citations\": [\"E1\", \"E2\", \"E3\"]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4249669900,
+    "load_duration": 2781900,
+    "prompt_eval_count": 1751,
+    "prompt_eval_cached_count": 1747,
+    "prompt_eval_duration": 218027000,
+    "eval_count": 257,
+    "eval_duration": 3887850000
+  }
+}

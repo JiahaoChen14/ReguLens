@@ -94,7 +94,7 @@ class MockModel:
                             "subquery_ids": [q["subquery_id"] for q in data["objectives"]], "citations": [cites]}]}
 
     def verify(self, data):
-        return {"supported": True, "reasoning": "Supported by quote"}
+        return {"supported": True, "reasoning": "Supported by quote", "scope_role": "direct"}
 
 
 class AgentTests(unittest.TestCase):
@@ -128,7 +128,7 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(explicit_locations("Article 6(2), Paragraph 3 and Annex III"),
                          [{"kind": "article", "number": "6", "article": None},
                           {"kind": "paragraph", "number": "2", "article": "6"},
-                          {"kind": "paragraph", "number": "3", "article": None},
+                          {"kind": "paragraph", "number": "3", "article": "6"},
                           {"kind": "annex", "number": "III", "article": None}])
         self.assertEqual(explicit_locations("第 6 条第 2 款和附件3")[1]["article"], "6")
         result = self.agent().invoke("Article 6(1)?")
@@ -142,6 +142,13 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(result["retrieval_round"], 2)
         self.assertEqual(model.inputs["expand"][1]["prerequisites"][0]["evidence"][0]["text"], chunk()["text"])
         self.assertEqual(result["sub_queries"][1]["dependencies"], ["q1"])
+        request = model.inputs["generate"][0]
+        self.assertEqual(request["original_question"], result["original_question"])
+        self.assertEqual(request["objectives"], [
+            {key: q[key] for key in ("subquery_id", "question", "purpose", "dependencies")}
+            for q in result["sub_queries"]
+        ])
+        self.assertIn("dense_query", result["sub_queries"][0])
 
     def test_incomplete_prerequisite_blocks_downstream_and_generation(self):
         model = MockModel(decompose=lambda _: {"task_type": "Multi-hop",
@@ -291,9 +298,55 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(result["status"], "verification_failed")
         self.assertEqual(model.inputs["verify"], [])
 
+    def test_parenthesized_paragraph_requires_matching_article_and_paragraph(self):
+        for label, valid in (("第6条第 (1) 款", True), ("第6条第（1c）款", False),
+                             ("第3条第 (1) 款", False)):
+            with self.subTest(label=label):
+                def generate(data):
+                    draft = MockModel().generate(data)
+                    draft["claims"][0]["text"] = f"依据{label}，提供者应进行评估。"
+                    return draft
+
+                model = MockModel(generate=generate)
+                result = self.agent(model).invoke("What obligation applies?")
+                self.assertEqual(result["status"], "answered" if valid else "verification_failed")
+                self.assertEqual(bool(model.inputs["verify"]), valid)
+                if valid:
+                    self.assertIn(label, result["answer"])
+
+    def test_list_number_is_not_a_paragraph_coordinate(self):
+        row = chunk(article="3", paragraph=None)
+        row["text"] = "(1) A term means the following."
+
+        def generate(data):
+            draft = MockModel().generate(data)
+            draft["claims"][0]["text"] = "依据第 3 条第 (1) 款，该术语定义如下。"
+            return draft
+
+        model = MockModel(generate=generate)
+        result = self.agent(model, FakeRetriever(lambda _: [row]), store=MemoryStore([row])).invoke(
+            "How is the term defined?")
+        self.assertIn("citation_guidance", model.inputs["generate"][0])
+        self.assertEqual(result["status"], "verification_failed")
+        self.assertEqual(model.inputs["verify"], [])
+
+    def test_extra_unsupported_claim_still_blocks_a_covered_answer(self):
+        def generate(data):
+            draft = MockModel().generate(data)
+            draft["claims"].append({**draft["claims"][0], "text": "另有归档义务。"})
+            return draft
+
+        model = MockModel(generate=generate, verify=lambda data: {
+            "supported": data["claim"] != "另有归档义务。", "reasoning": "checked", "scope_role": "direct",
+        })
+        result = self.agent(model).invoke("What obligation applies?")
+        self.assertEqual(result["verification_result"]["missing_objectives"], [])
+        self.assertEqual(result["status"], "verification_failed")
+        self.assertEqual(result["claims"], [])
+
     def test_failed_first_verifier_retries_to_success(self):
         model = MockModel()
-        model.overrides["verify"] = lambda _: {"supported": len(model.inputs["verify"]) == 2, "reasoning": "checked"}
+        model.overrides["verify"] = lambda _: {"supported": len(model.inputs["verify"]) == 2, "reasoning": "checked", "scope_role": "direct"}
         result = self.agent(model).invoke("What obligation applies?")
         self.assertEqual(result["generation_attempts"], 2)
         self.assertEqual(result["status"], "answered")

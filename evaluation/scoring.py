@@ -1,8 +1,10 @@
 """Score eligible cases and label evidence-backed failure modes."""
 
 from .diagnostics import corrective_scores, cross_scores, expansion_scores
-from .metrics import ABSTAIN, citation_facts, cite_scores, planning, ratio, refusal, retrieval
+from .efficiency import per_case
+from .metrics import ABSTAIN, citation_facts, cite_scores, evidence_scores, planning, ratio, refusal, retrieval
 from .reviews import answer_scores, coverage_pairs
+from .settings import case_digest
 
 
 def evaluate(case, raw, manifest, chunks, review=None, judge=None):
@@ -11,6 +13,10 @@ def evaluate(case, raw, manifest, chunks, review=None, judge=None):
     retrieval_data = raw.get("retrieval")
     scores, coverage, errors, availability, details = {}, [], [], {}, {}
     capture = manifest["kind"] == "draft_capture"
+    context_source = raw.get("generation_context_source")
+    if context_source is None and "generation_context" in raw:
+        context_source = "legacy_projection"
+    details["generation_context_source"] = context_source
     if not capture and case.verification_status == "Draft":
         raise ValueError("Draft cases are ineligible for formal scoring")
     status = state["status"] if state else ("retrieved" if retrieval_data else "unobserved")
@@ -101,8 +107,12 @@ def evaluate(case, raw, manifest, chunks, review=None, judge=None):
                     if status == "answered" and human["answer_completeness"]["value"] not in (None, 1):
                         errors.append("missing_required_conditions_or_facts")
             if "generation" in stages:
+                if case.answerable and context_source == "generator_request":
+                    add("generation_evidence", evidence_scores(
+                        case.expected_evidence_groups, [entry["chunk_id"] for entry in raw["generation_context"]]))
                 if judge and case.answerable:
-                    details["ragas"] = judge.score(case, state, raw["generation_context"])
+                    details["ragas"] = judge.score(case, state, raw["generation_context"],
+                                                   actual_context=context_source != "legacy_projection")
                     add("generation", {key: ratio(row["value"], 1) for key, row in details["ragas"]["metrics"].items()
                                        if row.get("value") is not None}, details["ragas"]["availability"])
                     llm_value = details["ragas"]["metrics"]["faithfulness"].get("value")
@@ -111,14 +121,20 @@ def evaluate(case, raw, manifest, chunks, review=None, judge=None):
                         add("judge_calibration", {"faithfulness_absolute_error": ratio(abs(llm_value - human_value), 1),
                                                   "faithfulness_signed_error": ratio(llm_value - human_value, 1)})
                 else:
-                    availability["generation"] = "judge unavailable" if not judge else "diagnostic refusal case"
+                    availability["generation"] = ("diagnostic refusal case" if not case.answerable else
+                                                  "judge disabled" if manifest.get("judge_mode") == "disabled" else
+                                                  "judge unavailable")
     if review and not capture:
         errors.extend(review.bad_case_labels)
     return {"question_id": case.question_id, "question_group_id": case.question_group_id,
+            "source_case_sha256": raw.get("case_sha256"), "scoring_case_sha256": case_digest(case),
             "query_language": case.query_language, "hop_type": case.hop_type,
             "question_type": case.question_type, "status": status, "metrics": scores,
             "coverage": coverage if "coverage" in stages else [], "errors": sorted(set(errors)),
-            "availability": availability, "details": details}
+            "availability": availability, "details": details,
+            "final_answer": state["answer"] if state and {"generation", "citation", "refusal"} & stages else None,
+            "efficiency": per_case(raw, legacy=manifest.get("observations_schema_version", 1) == 1
+                                   and not manifest.get("retrieval", {}).get("structural", {}).get("enabled"))}
 
 
 def flag_bilingual_gaps(rows, cutoff):

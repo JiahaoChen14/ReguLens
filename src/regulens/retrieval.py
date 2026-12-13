@@ -31,7 +31,8 @@ class Retriever:
 
     def __init__(self, config=None):
         self.config = config if config is not None else load_retrieval_config()
-        self.corpus = Corpus.active()
+        self.corpus = (Corpus.pinned(self.config.replay_snapshot)
+                       if self.config.replay_snapshot else Corpus.active())
         self._models = CudaModels()
         self._lock = RLock()
         self._closed = False
@@ -59,6 +60,18 @@ class Retriever:
     @cached_property
     def _structural_bm25(self):
         return BM25Index.load(structural_index_config(self.config), self._structural_corpus)
+
+    def validate_indexes(self):
+        """Open and validate all indexes needed by hybrid retrieval before inference."""
+        with self._lock:
+            if self._closed:
+                raise RuntimeError("Retriever is closed")
+            indexes = [self._dense.manifest["physical_collection"]]
+            _ = self._bm25
+            if self.config.structural.enabled:
+                indexes.append(self._structural_dense.manifest["physical_collection"])
+                _ = self._structural_bm25
+            return indexes
 
     def retrieve_objectives(self, question, targets, *, top_k=10, metrics=None):
         """Search the active indexes with the caller's current objective queries."""

@@ -14,9 +14,12 @@ CoverageStatus = Literal["Covered", "Partially Covered", "Missing", "Conflicting
 
 
 class Location(Schema):
-    kind: Literal["article", "paragraph", "annex"]
+    kind: Literal["article", "paragraph", "annex", "definition", "recital"]
     number: str
     article: str | None = None
+    point: str | None = None
+    subpoint: str | None = None
+    instrument: str | None = None
 
 
 class Understanding(Schema):
@@ -77,7 +80,13 @@ class GradeReport(Schema):
     grades: list[Grading]
 
 
+class ConditionSpan(Schema):
+    chunk_id: str
+    span: str
+
+
 class EvidenceCoverage(Schema):
+    condition_spans: list[ConditionSpan] = Field(default_factory=list)
     subquery_id: str
     supporting_chunk_ids: list[str]
     missing_information: str
@@ -127,9 +136,15 @@ class AnswerDraft(Schema):
     claims: list[DraftClaim] = Field(min_length=1, max_length=10)
 
 
+ScopeRole = Literal["direct", "necessary", "independent", "mixed", "unclear"]
+
+
 class EvidenceSupport(Schema):
+    scope_role: ScopeRole | None = None
     supported: bool
     reasoning: str
+    failure_kind: Literal["binding", "cross_reference", "missing_evidence", "missing_condition",
+                          "outside_corpus", "other"] = "other"
 
 
 class AgentState(TypedDict):
@@ -151,11 +166,14 @@ class AgentState(TypedDict):
     merged_chunks: list[dict]
     graded_chunks: list[dict]
     coverage_assessments: list[dict]
+    coverage_keys: NotRequired[dict]
+    coverage_reused: NotRequired[list[str]]
     cross_reference_chunks: list[dict]
     claims: list[dict]
     answer: str
     citations: list[dict]
     verification_result: dict
+    recovery: NotRequired[dict]
     execution_trace: list[dict]
     status: str
     llm_calls: int
@@ -165,6 +183,7 @@ class AgentState(TypedDict):
     strategy: str
     retrieval_only: bool
     corrections: dict[str, int]
+    rewrite_decisions: NotRequired[list[dict]]
     pending_queries: list[dict]
     target_planning: NotRequired[dict]
     evidence_selection: NotRequired[dict]

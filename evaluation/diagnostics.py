@@ -3,6 +3,11 @@
 from regulens.agent_retrieval import explicit_locations, round_robin
 
 from .metrics import evidence_scores, ratio
+from regulens.dual_retrieval import atomic_ids
+
+
+def selected_atoms(event):
+    return list(dict.fromkeys(cid for row in event["selected_evidence"] for cid in row["atomic_chunk_ids"]))
 
 
 def expansion_runs(retriever, state, top_k):
@@ -28,8 +33,10 @@ def expansion_runs(retriever, state, top_k):
             control_hits = retriever.retrieve(question, top_k=top_k, metrics=control_metrics)
             by_question[question] = {"hits": control_hits, "metrics": control_metrics}
         controls[qid] = by_question[question]
+    first_retrieval = next(event for event in state["execution_trace"] if event["node"] == "retrieve")
     return {"original": original, "original_metrics": metrics,
             "first_batches": list(first.values()), "initial_plans": plans,
+            "first_selected_atomic_ids": selected_atoms(first_retrieval),
             "goal_controls": controls, "control_calls": len(by_question)}
 
 
@@ -39,10 +46,12 @@ def expansion_scores(case, state, data, review, config):
     k = config["top_k"]
     cap = config["article_cap"]
     original = {"subquery_id": "original", "round": 1, "hits": data["original"]}
-    ranked = {
-        "original": round_robin([original], [], top_k=k, article_cap=cap),
-        "expanded": round_robin(data["first_batches"], [], top_k=k, article_cap=cap),
-    }
+    if "first_selected_atomic_ids" in data:
+        ranked = {"original": [cid for row in data["original"] for cid in atomic_ids(row)],
+                  "expanded": data["first_selected_atomic_ids"]}
+    else:
+        ranked = {key: [row["chunk_id"] for row in round_robin(batches, [], top_k=k, article_cap=cap)]
+                  for key, batches in (("original", [original]), ("expanded", data["first_batches"]))}
     scores = {}
     by_id = {plan["subquery_id"]: plan for plan in state["sub_queries"]}
     details = []
@@ -56,8 +65,8 @@ def expansion_scores(case, state, data, review, config):
     scores["explicit_location_retention"] = ratio(sum(len(r["retained_locations"]) for r in details),
                                                   sum(len(r["explicit_locations"]) for r in details))
     if case.answerable:
-        values = {key: evidence_scores(case.expected_evidence_groups, [row["chunk_id"] for row in rows])
-                  for key, rows in ranked.items()}
+        values = {key: evidence_scores(case.expected_evidence_groups, ids)
+                  for key, ids in ranked.items()}
         for key in values["original"]:
             scores[f"expansion_delta_{key}"] = ratio(values["expanded"][key]["value"] -
                                                      values["original"][key]["value"], 1)
@@ -74,7 +83,7 @@ def expansion_scores(case, state, data, review, config):
                 if not groups:
                     continue
                 control = data["goal_controls"][qid]
-                before, after = [evidence_scores(groups, [row["chunk_id"] for row in hit_set])
+                before, after = [evidence_scores(groups, [cid for row in hit_set for cid in atomic_ids(row)])
                                  for hit_set in (control["hits"], batch["hits"])]
                 delta = after["gold_group_recall"]["value"] - before["gold_group_recall"]["value"]
                 entry.update({"original_goal_evidence": before, "expanded_goal_evidence": after})
@@ -89,7 +98,7 @@ def expansion_scores(case, state, data, review, config):
     return scores, details
 
 
-def corrective_observation(state, config):
+def corrective_observation(state, config, *, observed_selection=False):
     trace = state["execution_trace"]
     first = {}
     initial_coverage = {}
@@ -107,20 +116,47 @@ def corrective_observation(state, config):
     if not first:
         return None
     initial = list(first.values())
-    corrected = {(entry["subquery_id"], tuple(sorted((k, v) for k, v in entry.items() if k != "subquery_id")))
-                 for rewrite in rewrites for entry in rewrite["queries"]}
-    later = [batch for batch in state["retrieved_chunks"]
-             if batch["round"] > first[batch["subquery_id"]]["round"]
-             and (batch["subquery_id"], tuple(sorted(batch["queries"].items()))) in corrected]
-    def ranked(batches):
-        return [r["chunk_id"] for r in round_robin(batches, [], top_k=config["top_k"],
-                                                 article_cap=config["article_cap"])]
-    return {"before_ids": ranked(initial), "after_ids": ranked([*initial, *later]),
+    if observed_selection:
+        transitions = corrective_transitions(trace)
+        later = [batch for transition in transitions for batch in trace[transition["trace_index"]]["retrieved_chunks"]
+                 if "reused_from_round" not in batch]
+        initial_ids = selected_atoms(next(event for event in trace if event["node"] == "retrieve"))
+        before, after = ((transitions[0]["before_ids"], transitions[-1]["after_ids"])
+                         if transitions else (initial_ids, initial_ids))
+    else:
+        def ranked(batches):
+            return [r["chunk_id"] for r in round_robin(batches, [], top_k=config["top_k"],
+                                                     article_cap=config["article_cap"])]
+
+        corrected = {(entry["subquery_id"], tuple(sorted((k, v) for k, v in entry.items() if k != "subquery_id")))
+                     for rewrite in rewrites for entry in rewrite["queries"]}
+        later = [batch for batch in state["retrieved_chunks"]
+                 if batch["round"] > first[batch["subquery_id"]]["round"]
+                 and "reused_from_round" not in batch
+                 and (batch["subquery_id"], tuple(sorted(batch["queries"].items()))) in corrected]
+        transitions = None
+        before, after = ranked(initial), ranked([*initial, *later])
+    return {"before_ids": before, "after_ids": after, "selection_transitions": transitions,
             "initial_batches": initial, "rewrite_batches": later, "rewrites": rewrites,
             "initial_coverage": list(initial_coverage.values()), "final_coverage": state["coverage_assessments"],
             "final_coverage_trace_index": next((i for i in reversed(range(len(trace)))
                                                 if "coverage_assessments" in trace[i]), None),
             "resolved_targets": sorted({batch["subquery_id"] for batch in later})}
+
+
+def corrective_transitions(trace):
+    """An actual correction executes on the immediately following retrieve edge."""
+    transitions = []
+    previous = None
+    for index, event in enumerate(trace):
+        if "selected_evidence" not in event:
+            continue
+        current = selected_atoms(event)
+        if (index and trace[index - 1]["node"] == "correct" and event["node"] == "retrieve"
+                and any("reused_from_round" not in batch for batch in event.get("retrieved_chunks", []))):
+            transitions.append({"trace_index": index, "before_ids": previous, "after_ids": current})
+        previous = current
+    return transitions
 
 
 def corrective_scores(case, data, coverage_labels):
@@ -139,6 +175,13 @@ def corrective_scores(case, data, coverage_labels):
         scores[f"incremental_{metric}"] = ratio(after[metric]["value"] - before[metric]["value"], 1)
         scores[f"initial_{metric}"] = before[metric]
         scores[f"post_rewrite_{metric}"] = after[metric]
+    if data.get("selection_transitions") is not None:
+        pairs = [(evidence_scores(case.expected_evidence_groups, step["before_ids"]),
+                  evidence_scores(case.expected_evidence_groups, step["after_ids"]))
+                 for step in data["selection_transitions"]]
+        for metric in ("full_recall", "chunk_recall", "gold_group_recall"):
+            scores[f"executed_transition_delta_{metric}"] = ratio(
+                sum(post[metric]["value"] - pre[metric]["value"] for pre, post in pairs), len(pairs))
     last = {}
     for label in sorted(coverage_labels, key=lambda row: row["trace_index"]):
         last[label["subquery_id"]] = label
@@ -152,13 +195,18 @@ def corrective_scores(case, data, coverage_labels):
 
 
 def cross_observations(state, store, chunks):
+    sources = dict(chunks)
+    for batch in state.get("retrieved_chunks", []):
+        sources.update((hit["chunk_id"], hit) for hit in batch["hits"])
     previous = []
     observations = []
     for index, event in enumerate(state["execution_trace"]):
         if event["node"] == "cross" and "merged_chunk_ids" in event:
             edges = []
             for edge in event.get("cross_reference_chunks", []):
-                source = chunks[edge["source_chunk_id"]]
+                source = sources.get(edge["source_chunk_id"])
+                if source is None:
+                    raise ValueError("Cross-reference source chunk is absent from the observed candidate batches")
                 target_id = edge["chunk"]["chunk_id"]
                 resolved = any(ref["reference_id"] == edge["reference_id"]
                                and ref["source_node_id"] == edge["source_node_id"]
@@ -170,9 +218,11 @@ def cross_observations(state, store, chunks):
                 if not resolved:
                     raise ValueError("Cross-reference expansion is not backed by a resolved Stage 02 edge")
                 edges.append(edge)
-            observations.append({"trace_index": index, "before_ids": previous, "after_ids": event["merged_chunk_ids"],
+            after = selected_atoms(event) if "selected_evidence" in event else event["merged_chunk_ids"]
+            observations.append({"trace_index": index, "before_ids": previous, "after_ids": after,
                                  "edges": edges, "duration_ms": event["duration_ms"]})
-        previous = event.get("merged_chunk_ids", previous)
+        previous = (selected_atoms(event) if "selected_evidence" in event
+                    else event.get("merged_chunk_ids", previous))
     return observations
 
 

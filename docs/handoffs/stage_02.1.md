@@ -1,5 +1,7 @@
 > 历史记录。本文的德语、双语方案、测试结果及后续开发建议均属于当时的实现。当前约定见 [README](../../README.md)、[AGENTS.md](../../AGENTS.md) 和 [英文知识库报告](stage_02_english_only.md)。
 
+> **Historical** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。
+
 # ReguLens Stage 02.1 交接
 
 2026-12-09 发布。Stage 03 可通过 `regulens.knowledge` 读取已验证快照。人工双语核验和引用规则的长尾案例继续保留在数据中。

@@ -41,3 +41,5 @@ Stage 10 三臂使用相同快照、双索引、模型、预算和首次检索�
 - [Stage 09 交接](handoffs/stage_09.md) · [汇总](../evaluation/runs/stage09/ab/summary.json) · [冻结双语计划](../evaluation/runs/stage09/ab/plans.jsonl)
 - [Stage 10 交接](handoffs/stage_10.md) · [汇总](../evaluation/runs/stage10/ab/summary.json) · [逐题](../evaluation/runs/stage10/ab/cases.jsonl) · [逐证据诊断](../evaluation/runs/stage10/ab/focus_diagnostics.jsonl) · [选择反事实](../evaluation/runs/stage10/ab/selection_replay.json)
 - [Stage 10 冻结复算](setup_and_usage.md#stage-10-replay)
+
+> **Historical** · 新评测遵循 [Evaluation Framework V2](evaluations/README.md)。

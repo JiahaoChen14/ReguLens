@@ -34,3 +34,5 @@ Stage 02.1 已发布可供 Stage 03 使用的知识库快照，19 项自动化�
 - 原始日期未提取为生效日期；manifest 中 consolidation_start_date 是整合版本起始日期，不能称为法规生效日期。
 
 下一步先解决以上问题，增加结构和边界验证、引用关系、覆盖率及已知条款官方页面比对，再发布稳定接口与验收报告。尚未开发 Agent 或 embedding。
+
+> **Historical** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。

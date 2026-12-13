@@ -1,0 +1,47 @@
+{
+  "question_id": "s21-zh",
+  "user_prompt_sha256": "60f9396b7ad78d4f3c5099b7994752bed849f0b719e705975e8cc61067f379bb",
+  "evidence_aliases": {
+    "E1": "0bf4e9a21a30327da860493cf94311cd285b9812a3cdb20aa54510cb2100a1e3",
+    "E2": "112799eb51fbf3855bd8e194b73c12f288f3967c429d8e6f07725396baec82ea",
+    "E3": "2fb7060daa397f4aedd88a9da50c59c2230899199dd168e3c19477a7d73fbf91",
+    "E4": "438decacb00ebb313b7dc991cb22be5f41c7fe5e59eef71a0c2d40b77aefd4de",
+    "E5": "634363f09fa93c712d9c086612548e5a82bb5157a7970b0607a65e23c4b5fed1",
+    "E6": "6e9adcf348bc4e76ea80bad33c656d7327ab6f5493961065fa667a809fd7eed8",
+    "E7": "77def8fecd641c1973787b4e876f8636a1f4dc57d1d24917522e9ffb0f150bae",
+    "E8": "d3c7114b5ffdaeb3382cbb3e6917cf1c838074b82f0398ed856e222c42ecb686",
+    "E9": "d68a8ed5462524a138e4298ba2fe1a8a18bc03793bf83c7c754cd1323bf10495"
+  },
+  "review": {
+    "question": "Provider considers an Annex III AI system is not high-risk. What must it do before placing on the market? Is registration still required?",
+    "answerability": "true",
+    "objectives": "Determine documentation and registration obligations for non-high-risk Annex III systems.",
+    "dependencies": "None.",
+    "claims": "c1: Provider must document the assessment under Art. 6(4) and register under Art. 49(2).",
+    "evidence": "E2 (Art. 6(4)), E8 (Art. 49(2))",
+    "answer": "The provider must document its assessment that the system is not high-risk before placing it on the market or putting it into service. The provider remains subject to the registration obligation under Article 49(2).",
+    "open": "None.",
+    "decision": "retain",
+    "citations": [
+      "E2",
+      "E8"
+    ]
+  },
+  "response": {
+    "model": "qwen3.5:9b-q4_K_M",
+    "created_at": "2026-12-12T01:45:32.6448233Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"question\": \"Provider considers an Annex III AI system is not high-risk. What must it do before placing on the market? Is registration still required?\",\n  \"answerability\": \"true\",\n  \"objectives\": \"Determine documentation and registration obligations for non-high-risk Annex III systems.\",\n  \"dependencies\": \"None.\",\n  \"claims\": \"c1: Provider must document the assessment under Art. 6(4) and register under Art. 49(2).\",\n  \"evidence\": \"E2 (Art. 6(4)), E8 (Art. 49(2))\",\n  \"answer\": \"The provider must document its assessment that the system is not high-risk before placing it on the market or putting it into service. The provider remains subject to the registration obligation under Article 49(2).\",\n  \"open\": \"None.\",\n  \"decision\": \"retain\",\n  \"citations\": [\"E2\", \"E8\"]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 3505902400,
+    "load_duration": 7014300,
+    "prompt_eval_count": 3514,
+    "prompt_eval_cached_count": 3510,
+    "prompt_eval_duration": 36843000,
+    "eval_count": 216,
+    "eval_duration": 3394064000
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "question_id": "s05-en",
+  "user_prompt_sha256": "a572b44173ed7c3f918b5fe6113d51cdf8739608ddc293c0ee76e7d900acfb6d",
+  "evidence_aliases": {
+    "E1": "2ec45700f549fb240c727941f5f428377fb09316467ba3e3d7dbbbc67e178a40"
+  },
+  "review": {
+    "question": "Does the Regulation apply to AI systems used exclusively for military, defence or national security purposes?",
+    "answerability": "true",
+    "objectives": "Determine applicability based on Article 2(3) exclusions.",
+    "dependencies": "E1",
+    "claims": "c1: The Regulation does not apply to AI systems placed on the market, put into service, or used exclusively for military, defence or national security purposes, regardless of the entity type.",
+    "evidence": "g1 (E1)",
+    "answer": "The Regulation does not apply to AI systems where and in so far they are placed on the market, put into service, or used with or without modification exclusively for military, defence or national security purposes, regardless of the type of entity carrying out those activities. It also excludes systems not placed on the market in the Union if their output is used there exclusively for such purposes.",
+    "open": "None",
+    "decision": "retain",
+    "citations": [
+      "E1"
+    ]
+  },
+  "response": {
+    "model": "qwen3.5:9b-q4_K_M",
+    "created_at": "2026-12-12T01:45:01.4274682Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"question\": \"Does the Regulation apply to AI systems used exclusively for military, defence or national security purposes?\",\n  \"answerability\": \"true\",\n  \"objectives\": \"Determine applicability based on Article 2(3) exclusions.\",\n  \"dependencies\": \"E1\",\n  \"claims\": \"c1: The Regulation does not apply to AI systems placed on the market, put into service, or used exclusively for military, defence or national security purposes, regardless of the entity type.\",\n  \"evidence\": \"g1 (E1)\",\n  \"answer\": \"The Regulation does not apply to AI systems where and in so far they are placed on the market, put into service, or used with or without modification exclusively for military, defence or national security purposes, regardless of the type of entity carrying out those activities. It also excludes systems not placed on the market in the Union if their output is used there exclusively for such purposes.\",\n  \"open\": \"None\",\n  \"decision\": \"retain\",\n  \"citations\": [\"E1\"]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 3638998300,
+    "load_duration": 6391200,
+    "prompt_eval_count": 1616,
+    "prompt_eval_cached_count": 1612,
+    "prompt_eval_duration": 39266000,
+    "eval_count": 231,
+    "eval_duration": 3535704000
+  }
+}

@@ -153,14 +153,25 @@ class KnowledgeTests(unittest.TestCase):
         cert = json.loads((self.db.parent / "build_report.json").read_text(encoding="utf-8"))
         self.assertEqual(cert["validation"], "passed")
         sources = {}
+        excluded = {entry["source_file"]: entry["deleted_xml_locations"]
+                    for doc in cert["statistics"]["documents"] for entry in doc["coverage"]}
+        self.assertEqual(sum(map(len, excluded.values())), 4)
         nodes = {n["node_id"]: n for n in self.read_jsonl("legal_nodes")}
         for node in nodes.values():
             path = node["source_file"]
             if path not in sources:
                 sources[path] = ET.parse(ROOT / path).getroot()
+                # Keep original sibling positions when checking parent text.
+                for locator in excluded[path]:
+                    sources[path].find(locator).clear()
             element = sources[path].find(node["source_xml_locator"])
             self.assertIsNotNone(element)
             self.assertEqual(node["raw_text"], raw_text(element))
+        self.assertFalse(get_paragraph(self.db, 10, 5))
+        self.assertTrue(get_paragraph(self.db, 10, 6))
+        self.assertTrue(query(self.db, article="4a"))
+        for n in nodes.values():
+            self.assertNotRegex(n["structure_path"], r"/annex:I/annex_section:a/point:1(?:/|$)|/annex:VIII/annex_section:b/point:[79](?:/|$)")
         self.assertEqual(len(sources), 2)
         by_id = {c["chunk_id"]: c for c in self.read_jsonl("chunks")}
         coverage = Counter(s for c in self.records for s in c["source_segment_ids"])

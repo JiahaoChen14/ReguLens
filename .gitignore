@@ -37,4 +37,14 @@ data/retrieval/
 evaluation/runs/
 APPLY_PATCH.txt
 
-/docs/evaluations/
+/docs/evaluations/*
+!/docs/evaluations/README.md
+!/docs/evaluations/benchmark_provenance.md
+!/docs/evaluations/legal_version_audit.md
+!/docs/evaluations/benchmark_design.md
+!/docs/evaluations/bilingual_evaluation_protocol.md
+!/docs/evaluations/rag_evaluation_protocol.md
+!/docs/evaluations/answer_evaluation_protocol.md
+!/docs/evaluations/agent_evaluation_protocol.md
+!/docs/evaluations/efficiency_evaluation_protocol.md
+!/docs/evaluations/ai_semantic_review_protocol.md

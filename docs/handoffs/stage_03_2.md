@@ -1,5 +1,7 @@
 # Stage 03.2 · 双语检索评测交接
 
+> **Historical** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。
+
 ## 可复用数据
 
 - 原始区保留 GitHub 固定提交中的三个 JSONL 文件、许可、引用及来源哈希。派生区包含 123 对英文原题与项目中文译文，以及固定快照下的逐引用 Gold 映射。 [原始数据](../../data/evaluation/external/eu_ai_act_qa_original/) · [双语问题](../../data/evaluation/external/eu_ai_act_qa_bilingual/questions.json) · [Gold 映射](../../data/evaluation/external/eu_ai_act_qa_bilingual/gold_mapping.json)

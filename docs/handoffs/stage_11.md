@@ -1,5 +1,7 @@
 # Stage 11 项目收尾
 
+> **Historical** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。
+
 本阶段整理项目入口、架构、操作和实验索引，并复算已完成的 Stage 10。生产配置继续使用 Legacy Agent 和 Atomic Index。Stage 10 的恢复配置独立保留，供冻结复算和按需演示。
 
 ## 整理前后

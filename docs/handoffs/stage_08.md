@@ -1,5 +1,7 @@
 # Stage 08 多跳检索交接
 
+> **Historical** · 新评测遵循 [Evaluation Framework V2](../evaluations/README.md)。
+
 双索引在 26 条冻结语言轨上将最终 FullRecall 从 **12/26 提升至 14/26**，共有 5 条恢复、3 条退步。配置保持 `structural.enabled = false`。恢复的是 m03/en、m11/zh、a11/zh 和 x76 英中两轨。m05/en、m13/zh、x74/en 在 CE 前 20 已经找齐，最终前 10 分别漏掉重排第 11、13、16 位的证据。
 
 ## 架构

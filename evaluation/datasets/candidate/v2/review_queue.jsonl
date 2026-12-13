@@ -1,0 +1,123 @@
+{"group_id": "s01", "required_review": "一般上限正确，补 SME 取低，不把一般档当个案金额", "source_keys": ["99.3", "99.6"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s02", "required_review": "一般日期未改，保留例外指引", "source_keys": ["113"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s03", "required_review": "严格大于，非达到", "source_keys": ["51.2"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s04", "required_review": "推断、自主性和可能的适应性均在", "source_keys": ["3.1"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s05", "required_review": "仅限专用活动，不按实体类别豁免", "source_keys": ["2.3"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s06", "required_review": "英文漏合理可能性及适用时部署者知悉，本地已补；限定一般高风险场景", "source_keys": ["73.1", "73.2"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s07", "required_review": "死亡规则正确，两日规则并发及行业限缩未限定；只测第4款或待仲裁", "source_keys": ["73.3", "73.4", "73.9", "73.10"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s08", "required_review": "广泛侵权本身即触发；部署者限适用时", "source_keys": ["73.3"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s09", "required_review": "新增禁止项未改医疗或安全例外", "source_keys": ["5.1.f"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s10", "required_review": "补标准编辑、非实质改变和依法刑事用途例外；旧 Gold 还漏技术要求，存量另看过渡", "source_keys": ["50.2", "111.4"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s11", "required_review": "专门研发并投入使用，含输出", "source_keys": ["2.6"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s12", "required_review": "否定只限本项排除", "source_keys": ["2.8"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s13", "required_review": "版权政策与权利保留一致", "source_keys": ["53.1.c"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s14", "required_review": "无针对性抓取来源和目的吻合", "source_keys": ["5.1.e"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s15", "required_review": "旧答案漏新增两项及两款的第二日期；本地双轨已补，拆分评分", "source_keys": ["113.a"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s16", "required_review": "须为答复请求；补 SME 及新增 SMC 取低", "source_keys": ["99.5", "99.6", "99.6a"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s17", "required_review": "SME 规则未变，勿套 SMC 的两档限制", "source_keys": ["99.6", "99.6a"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s18", "required_review": "存量模型过渡未改，非系统标记期限", "source_keys": ["111.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s19", "required_review": "限附件 III 1(a) 唯一目的验证", "source_keys": ["III"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s20", "required_review": "档位正确，补上一财年及两类取低上限", "source_keys": ["99.4", "99.6", "99.6a"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m01", "required_review": "题设医疗用途，保留告知及数据义务；时点另见第5款", "source_keys": ["5.1.f", "50.3", "50.5"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m02", "required_review": "画像决定结论；英文一般例外摘要应连同无重大风险阅读，本地限画像正确", "source_keys": ["6.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m03", "required_review": "补通知时可举证反驳及开源参数公开条件，不能把推定当终局", "source_keys": ["51.1", "51.2", "52.2", "53.2"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m04", "required_review": "旧清单失效；改为6(1)、60a、102至112，57至59仅在已纳入时适用", "source_keys": ["2.2", "6.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m05", "required_review": "区分使用禁止与分类，并补第6(3)条例外", "source_keys": ["5.1.h", "III", "6.2", "6.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m06", "required_review": "补分类例外、企业基数和 SME/SMC 取低", "source_keys": ["III", "6.2", "6.3", "99.4", "99.6", "99.6a"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m07", "required_review": "第 V 章与存量模型两时点均保留", "source_keys": ["113.b", "111.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m08", "required_review": "附件 III 1(c) 是列举，须补第6(3)条例外而非绝对定性", "source_keys": ["5.1.f", "III", "6.2", "6.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "s21", "required_review": "上游含应要求提供文档，旧 Gold 省略；补登记主体、对象和时点", "source_keys": ["6.4", "49.2"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m10", "required_review": "分别对应系统性风险模型与高风险系统", "source_keys": ["55.1.c", "73.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m11", "required_review": "补刑事用途及公众举报反例、告知时点与形式、上一财年、SME 和新增 SMC 限额", "source_keys": ["50.1", "50.5", "99.4", "99.6", "99.6a"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m12", "required_review": "题干全面提前前提失效；拆两日期，区别罚则适用日，补 SME", "source_keys": ["113.a", "113.b", "99.3", "99.6", "5.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "m13", "required_review": "地域正确，须补合格开源例外及系统性风险反例", "source_keys": ["2.1.a", "53.1.a", "53.1.b", "53.2"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u01", "required_review": "仅衔接个人数据法，六项依据须另查 GDPR", "source_keys": ["2.7"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u02", "required_review": "新增资源保障不提供实际人数，需人员统计", "source_keys": ["64"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u03", "required_review": "有 SME 按比例减费要求，无报价；拒具体数额", "source_keys": ["62.2", "43"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u04", "required_review": "规范目的不载理事会表决名单，查表决记录", "source_keys": ["1.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u05", "required_review": "本条例罚则不能替代 DSA", "source_keys": ["99.3"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u06", "required_review": "可否定统一门槛，改考适当水平与说明书指标", "source_keys": ["15.1", "15.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u07", "required_review": "推定阈值不能反推训练算力，需厂商资料", "source_keys": ["51.2"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u08", "required_review": "欧盟适用范围不能证明美国命令阈值", "source_keys": ["2.1"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u09", "required_review": "职责条文不载地址，需通讯录", "source_keys": ["64"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u10", "required_review": "建库范围不等于登记量，需带时点数据库统计", "source_keys": ["71.1"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u11", "required_review": "遴选程序不能确定首任人选，查任命记录", "source_keys": ["65.5", "65.8"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "u12", "required_review": "仅有公报引用机制，改为否定法内指定编号，外部清单另查", "source_keys": ["40.1"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a01", "required_review": "旧一般日改为附件 III 专期，已限定章节与例外", "source_keys": ["113.c", "113"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a02", "required_review": "旧2027改2028，补第III章1至3节及6(5)除外", "source_keys": ["113.c", "2.2", "111.2"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a03", "required_review": "新增禁止；补1a(a)(ii)无需重大技术修改、预防纠正保障，区分投放与使用", "source_keys": ["5.1.ba", "5.1a", "5.1b"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a04", "required_review": "新禁令适用日期及例外范围吻合", "source_keys": ["5.1.ba", "113.a"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a05", "required_review": "尽力确保改为支持发展并明示无个人水平保证", "source_keys": ["4"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a06", "required_review": "旧10(5)限提供者，新授权须补可能危及健康安全、损害基本权利或导致欧盟法禁止歧视的偏差门槛", "source_keys": ["4a.2", "4a.1", "10.5"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a07", "required_review": "新增许可；补核验第8至15条合规目的和第2、3、5款证据及部门法条件", "source_keys": ["60a.1", "60a.2", "60a.3", "60a.5", "60a.6"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a08", "required_review": "新增非安全用途排除及故障危害反例均在", "source_keys": ["6.1a", "6.1b"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a09", "required_review": "新增存量过渡，限已负标记义务者", "source_keys": ["111.4", "50.2"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a10", "required_review": "新增 SMC 仅第4、5款取低", "source_keys": ["99.6a"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "a11", "required_review": "新增 SMC 简表与分期；限定确属高风险、非过渡个案和章节范围", "source_keys": ["113.c", "11.1", "6.3", "111.2"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x01", "required_review": "补偏离模式、影响评估与适当人工复核限定及准备任务范围", "source_keys": ["6.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x02", "required_review": "双条件正确，漏新增纯非健康安全风险排除", "source_keys": ["6.1", "6.1c"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x03", "required_review": "新增排除以不影响健康和安全为限", "source_keys": ["6.1c"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x04", "required_review": "法定期限与实际发布分开", "source_keys": ["6.5"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x05", "required_review": "5(b)欺诈排除正确，补一般分类例外", "source_keys": ["III", "6.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x06", "required_review": "5(c)列举准确，补分类例外", "source_keys": ["III", "6.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x07", "required_review": "8(b)限不直接接触输出的后勤用途", "source_keys": ["III"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x08", "required_review": "4(b)列举正确，补分类例外及任务分配依据", "source_keys": ["III", "6.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x10", "required_review": "修改邻款未改内部控制路径", "source_keys": ["43.2"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x11", "required_review": "限定存在适用标准但未采用，排除适用共同规范路径歧义", "source_keys": ["43.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x12", "required_review": "已评定前提，持续学习限定成立，文档定位 IV 2(f)", "source_keys": ["43.4"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x13", "required_review": "补适用时授权代表", "source_keys": ["49.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x14", "required_review": "国家级登记", "source_keys": ["49.5"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x15", "required_review": "补6(2)体系限制，不能外推到所有产品系统", "source_keys": ["27.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x16", "required_review": "上游漏46(1)可能豁免，本地已补", "source_keys": ["27.3"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x17", "required_review": "补适用时欧盟及国内法和实践程序；本地须明示告知使用对象", "source_keys": ["26.7"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x18", "required_review": "期限正确，金融文件义务另列，限金融机构", "source_keys": ["26.6"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x19", "required_review": "提供者期限正确，金融文件要求另列", "source_keys": ["19.1", "19.2"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x20", "required_review": "起算点与十年一致", "source_keys": ["18.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x21", "required_review": "人数和不成比例例外吻合，须分别核验", "source_keys": ["14.5"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x25", "required_review": "四类齐备，期间含起止日期时间", "source_keys": ["12.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x26", "required_review": "补已上市或投入使用、合同分配保留和原非高风险前提", "source_keys": ["25.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x27", "required_review": "书面委托和设立地点正确", "source_keys": ["22.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x28", "required_review": "补本人认为健康、安全或基本权利受不利影响及第2、3款限制", "source_keys": ["86"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x32", "required_review": "明确直接或间接、基础设施管理或运行及欧盟法义务", "source_keys": ["3.49"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x33", "required_review": "补目的或效果、显著削弱能力并促成原不会作出的决定", "source_keys": ["5.1.a"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x34", "required_review": "仅问脆弱性来源，四类齐备", "source_keys": ["5.1.b"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x35", "required_review": "补一段时间内评估或分类的对象、依据及不利待遇", "source_keys": ["5.1.c"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x36", "required_review": "须直接关联犯罪活动，限定人工评估参与情况", "source_keys": ["5.1.d"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x37", "required_review": "列举齐备，补执法领域生物特征数据分类排除", "source_keys": ["5.1.g"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x39", "required_review": "第(iii)项看法定最高期限至少四年，非最低刑或实际刑期", "source_keys": ["5.1.h"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x40", "required_review": "新增禁令须合读投放、投入和使用门槛", "source_keys": ["5.1.bb", "5.1a"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x41", "required_review": "新增使用目的限制，能力本身不足", "source_keys": ["5.1a.b", "5.1.ba"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x42", "required_review": "仅交代暴露程度，仍需确定是否改变活动性质，改为条件回答", "source_keys": ["5.1b"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x43", "required_review": "紧急须有正当理由且无不当延迟补登，区别授权申请24小时", "source_keys": ["5.2", "5.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x44", "required_review": "满足或已知将满足，双触发", "source_keys": ["52.1"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x46", "required_review": "公开摘要与模板准确", "source_keys": ["53.1.d"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x47", "required_review": "对抗测试含记录", "source_keys": ["55.1.a"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x48", "required_review": "补许可必须允许访问、使用、修改和分发以及公开架构和用法信息", "source_keys": ["54.6"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x50", "required_review": "仅问上限，两项取高", "source_keys": ["101.1"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x51", "required_review": "补不论投放方式，例外锚定投放市场前，原文未写 only", "source_keys": ["3.63"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x52", "required_review": "明显讽刺作品仍须适当披露存在", "source_keys": ["50.4"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x53", "required_review": "仅编辑看过不足，去掉无条件否定，确认编辑责任", "source_keys": ["50.4"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x54", "required_review": "最迟首次互动或接触", "source_keys": ["50.5"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x56", "required_review": "金额由第2款支持，执罚主体需第1款", "source_keys": ["100.1", "100.2"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x57", "required_review": "非第5条档", "source_keys": ["100.3"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x58", "required_review": "新增(da)档，补企业上一财年与两类取低", "source_keys": ["99.4", "99.6", "99.6a"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x60", "required_review": "损害责任写两类主体，免罚条件明写 prospective providers；不得径直扩至所有提供者", "source_keys": ["57.12"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x61", "required_review": "新增专期取代一般日期", "source_keys": ["113.d"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x62", "required_review": "第 XII 章例外未改", "source_keys": ["113.b"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x63", "required_review": "过渡截止正确，须保留第5条提前适用", "source_keys": ["111.1", "113.a"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x64", "required_review": "旧仅提供者，新含部署者；补预定供公共机关使用、分类日期、首款及禁令保留", "source_keys": ["111.2", "113.c"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x65", "required_review": "2026 延至 2027", "source_keys": ["57.1"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x67", "required_review": "新增欧盟级权限和优先准入", "source_keys": ["57.3a"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x68", "required_review": "原比例原则保留，新增明列两类企业", "source_keys": ["17.2"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x69", "required_review": "新增框架实施前通知", "source_keys": ["60a.3"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x71", "required_review": "新增(bb)与专期对应", "source_keys": ["5.1.bb", "113.a"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x72", "required_review": "先判披露例外与限制，再补企业基数及两类取低", "source_keys": ["50.4", "99.4", "99.6", "99.6a"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x73", "required_review": "未指定自然人及欺诈用途；旧 Gold 已限定部分，补画像与例外、首次使用和可复用评估", "source_keys": ["III", "6.2", "6.3", "27.1", "27.2"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x74", "required_review": "题干未给通用模型，补前提及已知将满足的时钟", "source_keys": ["51.2", "52.1"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x76", "required_review": "筛选未必满足工作场所条件；补分类例外并区分员工和求职者", "source_keys": ["III", "6.3", "26.7"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x77", "required_review": "补许可权限和公开条件，代表义务限相应第三国提供者", "source_keys": ["53.2", "54.6", "53.1"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x78", "required_review": "新增取低不含第3款，百分比基数见该款", "source_keys": ["99.3", "99.6a"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x79", "required_review": "补高风险分支、直接交互与显然等例外", "source_keys": ["2.12", "50.1"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x80", "required_review": "限自然人纯私人非职业活动", "source_keys": ["2.10"], "split": "dev", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x81", "required_review": "补联系不到提供者时准用73及敏感执法数据保留", "source_keys": ["26.5"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}
+{"group_id": "x82", "required_review": "限定应在欧盟库登记的系统，国家登记情形不得机械外推", "source_keys": ["26.8", "49.3", "49.5"], "split": "test", "state": "blocked_no_frozen_observation", "task_sha256": null}

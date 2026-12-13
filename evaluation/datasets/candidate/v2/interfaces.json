@@ -1,0 +1,421 @@
+{
+  "Deterministic": {
+    "additionalProperties": false,
+    "properties": {
+      "citation_valid": {
+        "additionalProperties": {
+          "type": "boolean"
+        },
+        "title": "Citation Valid",
+        "type": "object"
+      },
+      "metrics": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": "Metrics",
+        "type": "object"
+      },
+      "task_sha256": {
+        "title": "Task Sha256",
+        "type": "string"
+      }
+    },
+    "required": [
+      "task_sha256",
+      "citation_valid",
+      "metrics"
+    ],
+    "title": "Deterministic",
+    "type": "object"
+  },
+  "Review": {
+    "$defs": {
+      "Claim": {
+        "additionalProperties": false,
+        "properties": {
+          "citation_support": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation Support"
+          },
+          "completeness": {
+            "anyOf": [
+              {
+                "enum": [
+                  "full",
+                  "partial",
+                  "missing"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completeness"
+          },
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "context_support": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Support"
+          },
+          "contradiction": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contradiction"
+          },
+          "explanation": {
+            "minLength": 1,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "judgment": {
+            "enum": [
+              "Fully Supported",
+              "Partially Supported",
+              "Contradicted",
+              "Missing",
+              "Unverifiable"
+            ],
+            "title": "Judgment",
+            "type": "string"
+          },
+          "matched_gold_claims": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched Gold Claims",
+            "type": "array"
+          },
+          "needs_expert_review": {
+            "title": "Needs Expert Review",
+            "type": "boolean"
+          },
+          "supporting_evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supporting Evidence Ids",
+            "type": "array"
+          },
+          "unsupported_content": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unsupported Content",
+            "type": "array"
+          }
+        },
+        "required": [
+          "matched_gold_claims",
+          "judgment",
+          "completeness",
+          "contradiction",
+          "citation_support",
+          "context_support",
+          "unsupported_content",
+          "explanation",
+          "supporting_evidence_ids",
+          "confidence",
+          "needs_expert_review"
+        ],
+        "title": "Claim",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "claims": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Claim"
+        },
+        "title": "Claims",
+        "type": "object"
+      },
+      "gold": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Claim"
+        },
+        "title": "Gold",
+        "type": "object"
+      },
+      "pair_support": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": "Pair Support",
+        "type": "object"
+      },
+      "reviewer": {
+        "title": "Reviewer",
+        "type": "string"
+      },
+      "rubric_version": {
+        "const": "12.3-v2",
+        "title": "Rubric Version",
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "complete",
+          "failed",
+          "uncertain"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "task_sha256": {
+        "title": "Task Sha256",
+        "type": "string"
+      },
+      "workflow": {
+        "additionalProperties": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Workflow",
+        "type": "object"
+      }
+    },
+    "required": [
+      "task_sha256",
+      "reviewer",
+      "rubric_version",
+      "status",
+      "claims",
+      "gold",
+      "pair_support",
+      "workflow"
+    ],
+    "title": "Review",
+    "type": "object"
+  },
+  "Task": {
+    "additionalProperties": false,
+    "properties": {
+      "actual_answer_language": {
+        "enum": [
+          "zh",
+          "en",
+          "mixed",
+          "unknown"
+        ],
+        "title": "Actual Answer Language",
+        "type": "string"
+      },
+      "agent_answer": {
+        "title": "Agent Answer",
+        "type": "string"
+      },
+      "agent_citations": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Agent Citations",
+        "type": "object"
+      },
+      "agent_claims": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Agent Claims",
+        "type": "object"
+      },
+      "attempt_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Attempt Id"
+      },
+      "case_id": {
+        "title": "Case Id",
+        "type": "string"
+      },
+      "dataset_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Dataset Sha256",
+        "type": "string"
+      },
+      "generation_context": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Generation Context"
+      },
+      "gold_claims": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Gold Claims",
+        "type": "object"
+      },
+      "gold_evidence": {
+        "additionalProperties": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "title": "Gold Evidence",
+        "type": "object"
+      },
+      "legal_version": {
+        "title": "Legal Version",
+        "type": "string"
+      },
+      "observation_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Observation Sha256",
+        "type": "string"
+      },
+      "official_english": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Official English",
+        "type": "object"
+      },
+      "protocol": {
+        "const": "12.3-v2",
+        "title": "Protocol",
+        "type": "string"
+      },
+      "question": {
+        "title": "Question",
+        "type": "string"
+      },
+      "question_en": {
+        "title": "Question En",
+        "type": "string"
+      },
+      "reference_answer_en": {
+        "title": "Reference Answer En",
+        "type": "string"
+      },
+      "reference_answer_zh": {
+        "title": "Reference Answer Zh",
+        "type": "string"
+      },
+      "revision": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Revision"
+      },
+      "split": {
+        "enum": [
+          "dev",
+          "test"
+        ],
+        "title": "Split",
+        "type": "string"
+      },
+      "trace_checkpoints": {
+        "additionalProperties": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Trace Checkpoints",
+        "type": "object"
+      },
+      "track": {
+        "enum": [
+          "ZH",
+          "EN-to-ZH",
+          "EN"
+        ],
+        "title": "Track",
+        "type": "string"
+      }
+    },
+    "required": [
+      "protocol",
+      "case_id",
+      "split",
+      "track",
+      "legal_version",
+      "dataset_sha256",
+      "observation_sha256",
+      "question",
+      "question_en",
+      "reference_answer_en",
+      "reference_answer_zh",
+      "revision",
+      "gold_claims",
+      "gold_evidence",
+      "official_english",
+      "agent_answer",
+      "agent_claims",
+      "agent_citations",
+      "generation_context",
+      "attempt_id",
+      "actual_answer_language",
+      "trace_checkpoints"
+    ],
+    "title": "Task",
+    "type": "object"
+  }
+}

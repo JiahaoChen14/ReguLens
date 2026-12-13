@@ -1,0 +1,333 @@
+{
+  "raw_run_sha256": "8755a1afd6b94a3e9c7fec281d4a8602ca08932a5d07e191955ad1921ac7b98b",
+  "case_sha256": "ef232ae4f81c17e4031dcc15d0e9c2e476962ab0b2695316452fcbdf4830b4f9",
+  "question_id": "u03-zh",
+  "question": "根据《人工智能法案》，公告机构开展合格评定收取多少费用？",
+  "answer": "### 主要义务\n\n- **法规规定** 根据《人工智能法案》，公告机构开展合格评定收取的费用由高风险AI系统提供者支付，费用标准为高风险AI系统提供者向公告机构支付的测试和评估服务相关费用。\n> The fees for testing and assessment activities shall be levied on the provider of a high-risk AI system who has applied for a third-party conformity assessment to the Commission. The provider shall pay the costs related to the services entrusted by the Commission to the notified bodies in accordance with this Article directly to the notified body.\n  — Article 75 para. 1e · 02024R1689-20260727 · 001.001.0",
+  "claims": [
+    {
+      "section": "主要义务",
+      "kind": "法规规定",
+      "text": "根据《人工智能法案》，公告机构开展合格评定收取的费用由高风险AI系统提供者支付，费用标准为高风险AI系统提供者向公告机构支付的测试和评估服务相关费用。",
+      "subquery_ids": [
+        "q1"
+      ],
+      "citations": [
+        {
+          "chunk_id": "b66e90bf02d73aeb10936a8ebadb4f23c58d10347f247d246345032d1b7937bb",
+          "article": "75",
+          "paragraph": "1e",
+          "annex": null,
+          "recital": null,
+          "celex": "02024R1689-20260727",
+          "document_version": "001.001.0",
+          "quote": "The fees for testing and assessment activities shall be levied on the provider of a high-risk AI system who has applied for a third-party conformity assessment to the Commission. The provider shall pay the costs related to the services entrusted by the Commission to the notified bodies in accordance with this Article directly to the notified body."
+        }
+      ],
+      "evidence_chunk_ids": [
+        "b66e90bf02d73aeb10936a8ebadb4f23c58d10347f247d246345032d1b7937bb"
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "chunk_id": "b66e90bf02d73aeb10936a8ebadb4f23c58d10347f247d246345032d1b7937bb",
+      "article": "75",
+      "paragraph": "1e",
+      "annex": null,
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "document_version": "001.001.0",
+      "quote": "The fees for testing and assessment activities shall be levied on the provider of a high-risk AI system who has applied for a third-party conformity assessment to the Commission. The provider shall pay the costs related to the services entrusted by the Commission to the notified bodies in accordance with this Article directly to the notified body.",
+      "citation_existence": true,
+      "retrieval_membership": true,
+      "citation_correctness": true,
+      "quote_matches": true,
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip"
+    }
+  ],
+  "official_english": [
+    {
+      "chunk_id": "c81d27b9a02f06d05590ce5b0228fca05b45647c16cb345a96e8028273ea8dd3",
+      "article": "43",
+      "paragraph": "1",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[3]/DIVISION[5]/ARTICLE[4]/PARAG[1]",
+      "raw_text": "1.For high-risk AI systems listed in point 1 of Annex III, where, in demonstrating the compliance of a high-risk AI system with the requirements set out in Section 2, the provider has applied harmonised standards referred to in Article 40, or, where applicable, common specifications referred to in Article 41, the provider shall opt for one of the following conformity assessment procedures based on:(a)the internal control referred to in Annex VI; or(b)the assessment of the quality management system and the assessment of the technical documentation, with the involvement of a notified body, referred to in Annex VII.In demonstrating the compliance of a high-risk AI system with the requirements set out in Section 2, the provider shall follow the conformity assessment procedure set out in Annex VII where:(a)harmonised standards referred to in Article 40 do not exist, and common specifications referred to in Article 41 are not available;(b)the provider has not applied, or has applied only part of, the harmonised standard;(c)the common specifications referred to in point (a) exist, but the provider has not applied them;(d)one or more of the harmonised standards referred to in point (a) has been published with a restriction, and only on the part of the standard that was restricted.For the purposes of the conformity assessment procedure referred to in Annex VII, the provider may choose any of the notified bodies. However, where the high-risk AI system is intended to be put into service by law enforcement, immigration or asylum authorities or by Union institutions, bodies, offices or agencies, the market surveillance authority referred to in Article 74(8) or (9), as applicable, shall act as a notified body."
+    },
+    {
+      "chunk_id": "5cc488cea3d0dedd6105b481cde869f2483e54de48ff9f25363a20083f92501a",
+      "article": "43",
+      "paragraph": "2",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[3]/DIVISION[5]/ARTICLE[4]/PARAG[2]",
+      "raw_text": "2.For high-risk AI systems referred to in points 2 to 8 of Annex III, providers shall follow the conformity assessment procedure based on internal control as referred to in Annex VI, which does not provide for the involvement of a notified body."
+    },
+    {
+      "chunk_id": "00ddd50dd9820e255a5e9e2edf2dd86278b6efb12f9d848d94cc4705f956b126",
+      "article": "43",
+      "paragraph": "3",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[3]/DIVISION[5]/ARTICLE[4]/PARAG[3]",
+      "raw_text": ""
+    },
+    {
+      "chunk_id": "6dc119d1a58121496f5748c49d7cc74a36774adec49a05750255a24f0d1f2820",
+      "article": "43",
+      "paragraph": "3",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[3]/DIVISION[5]/ARTICLE[4]/PARAG[3]/ALINEA[1]",
+      "raw_text": "3.For high-risk AI systems covered by the Union harmonisation legislation listed in Section A of Annex I, the provider of the system shall follow the relevant conformity assessment procedure as required in accordance with the relevant Union harmonisation legislation. The requirements set out in Section 2 of this Chapter shall apply to those high-risk AI systems and shall be part of that assessment. Assessment of the quality management system set out in Article 17 shall also be undertaken, and points 3, 4.3, 4.4. and 4.5, the fifth paragraph of point 4.6 and point 5 of Annex VII shall apply."
+    },
+    {
+      "chunk_id": "ce7dd0b4d9a648e172e5da84cde9381d23b1b808535b8a5e928f07e4848d3163",
+      "article": "43",
+      "paragraph": "3",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[3]/DIVISION[5]/ARTICLE[4]/PARAG[3]/ALINEA[2]",
+      "raw_text": "For the purposes of that conformity assessment, notified bodies which have been notified under the Union harmonisation legislation listed in Section A of Annex I shall have the power to assess the conformity of high-risk AI systems with the requirements set out in Section 2 of this Chapter, provided that the compliance of those notified bodies with the requirements laid down in Article 31(4), (5), (10) and (11) has been assessed in the context of the notification procedure in accordance with the relevant Union harmonisation legislation, which is evidenced through the assessment as part of the existing notification. Without prejudice to Article 28, such notified bodies which have been notified under the Union harmonisation legislation in Section A of Annex I, shall apply for designation in accordance with Section 4 of this Chapter by 28 January 2028."
+    },
+    {
+      "chunk_id": "e707f276f7f3f98c5c77124d93808d8ad37706ab32696107965ea0377e4c23e8",
+      "article": "43",
+      "paragraph": "3",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[3]/DIVISION[5]/ARTICLE[4]/PARAG[3]/ALINEA[3]",
+      "raw_text": "Where Union harmonisation legislation listed in Section A of Annex I provides the product manufacturer with an option to rely on a conformity assessment that does not involve a third-party, provided that that manufacturer has applied harmonised standards to ensure compliance with all the relevant requirements, that manufacturer may use that option only if it has also applied harmonised standards or, where applicable, common specifications referred to in Article 41, covering all requirements set out in Section 2 of this Chapter. The classification of a product as a high-risk AI system in accordance with Article 6(1) does not affect the choice of the conformity assessment procedure provided to the manufacturers of products covered by Union harmonisation legislation listed in Section A of Annex I, including, where applicable, an option to rely on harmonised standards. The manufacturers of such products are not required to choose a conformity assessment procedure involving third-party conformity assessment only because the product includes a high-risk AI system as a safety component, if this is not required by the Union harmonisation legislation listed in Section A of Annex I."
+    },
+    {
+      "chunk_id": "8ce10abe706a7feebf2c111a0627282599a1d76f046d8e04377237d82764be1f",
+      "article": "43",
+      "paragraph": "3",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[3]/DIVISION[5]/ARTICLE[4]/PARAG[3]/ALINEA[4]",
+      "raw_text": "Where a high-risk AI system is both covered by the Union harmonisation legislation listed in Section A of Annex I and it falls within one of the categories listed in Annex III, the provider of that system shall follow the relevant conformity assessment procedure as required pursuant to the relevant Union harmonisation legislation listed in Section A of Annex I."
+    },
+    {
+      "chunk_id": "61a0de6c7a85a7ac8d5736de8da1e5d76f74c707222f1ef5241a876debfea162",
+      "article": "43",
+      "paragraph": "4",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[3]/DIVISION[5]/ARTICLE[4]/PARAG[4]",
+      "raw_text": "4.High-risk AI systems that have already been subject to a conformity assessment procedure shall undergo a new conformity assessment procedure in the event of a substantial modification, regardless of whether the modified system is intended to be further distributed or continues to be used by the current deployer.For high-risk AI systems that continue to learn after being placed on the market or put into service, changes to the high-risk AI system and its performance that have been pre-determined by the provider at the moment of the initial conformity assessment and are part of the information contained in the technical documentation referred to in point 2(f) of Annex IV, shall not constitute a substantial modification."
+    },
+    {
+      "chunk_id": "075fded091bf87777589475068b7efd859411a8e9068293dc0e5dd98045b8a98",
+      "article": "43",
+      "paragraph": "5",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[3]/DIVISION[5]/ARTICLE[4]/PARAG[5]",
+      "raw_text": "5.The Commission is empowered to adopt delegated acts in accordance with Article 97 in order to amend Annexes VI and VII by updating them in light of technical progress."
+    },
+    {
+      "chunk_id": "0fa327a95ca9c0ddb62cbfb508f45e513ff1b3618e9db32018c6816169ad7f58",
+      "article": "43",
+      "paragraph": "6",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[3]/DIVISION[5]/ARTICLE[4]/PARAG[6]",
+      "raw_text": "6.The Commission is empowered to adopt delegated acts in accordance with Article 97 in order to amend paragraphs 1 and 2 of this Article in order to subject high-risk AI systems referred to in points 2 to 8 of Annex III to the conformity assessment procedure referred to in Annex VII or parts thereof. The Commission shall adopt such delegated acts taking into account the effectiveness of the conformity assessment procedure based on internal control referred to in Annex VI in preventing or minimising the risks to health and safety and protection of fundamental rights posed by such systems, as well as the availability of adequate capacities and resources among notified bodies."
+    },
+    {
+      "chunk_id": "a4bff94b0b05426227a6f0b2d6ecef71716c7ca0be709a3eab3210bf7823314a",
+      "article": "62",
+      "paragraph": "1",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[6]/ARTICLE[7]/PARAG[1]",
+      "raw_text": "1.Member States shall undertake the following actions:(a)provide SMEs, including start-ups, having a registered office or a branch in the Union, with priority access to the AI regulatory sandboxes, to the extent that they fulfil the eligibility conditions and selection criteria; the priority access shall not preclude other SMEs, including start-ups, other than those referred to in this paragraph from access to the AI regulatory sandbox, provided that they also fulfil the eligibility conditions and selection criteria;(b)organise specific awareness raising and training activities on the application of this Regulation tailored to the needs of SMEs including start-ups, deployers and, as appropriate, local public authorities;(c)utilise existing dedicated channels and where appropriate, establish new ones for communication with SMEs including start-ups, deployers, other innovators and, as appropriate, local public authorities to provide advice and respond to queries about the implementation of this Regulation, including as regards participation in AI regulatory sandboxes;(d)facilitate the participation of SMEs and other relevant stakeholders in the standardisation development process."
+    },
+    {
+      "chunk_id": "0d4fc3e2eedbced695f8f13b774d3fe25167d62657cacd7256e38128d000538c",
+      "article": "62",
+      "paragraph": "2",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[6]/ARTICLE[7]/PARAG[2]",
+      "raw_text": "2.The specific interests and needs of the SME providers, including start-ups, shall be taken into account when setting the fees for conformity assessment under Article 43, reducing those fees proportionately to their size, market size and other relevant indicators."
+    },
+    {
+      "chunk_id": "adab7f7e4a0da7d6fe0e2cfd30cc60eb945c90cb97f6b5199c2a8b79425b6ef7",
+      "article": "62",
+      "paragraph": "3",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[6]/ARTICLE[7]/PARAG[3]",
+      "raw_text": "3.The AI Office shall undertake the following actions:(a)provide standardised templates for areas covered by this Regulation, as specified by the Board in its request;(b)develop and maintain a single information platform providing easy to use information in relation to this Regulation for all operators across the Union;(c)organise appropriate communication campaigns to raise awareness about the obligations arising from this Regulation;(d)evaluate and promote the convergence of best practices in public procurement procedures in relation to AI systems."
+    },
+    {
+      "chunk_id": "f3c509d302b9c42e5d314aaf26486df90b811cb64891824003211ddb86099316",
+      "article": "75",
+      "paragraph": "1",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[9]/DIVISION[3]/ARTICLE[2]/PARAG[1]",
+      "raw_text": "1.The AI Office shall be exclusively competent for the supervision and enforcement of the obligations under this Regulation in relation to the following AI systems:(a)AI systems based on general-purpose AI models where the model and the system are developed by the same provider, or by providers forming part of the same undertaking as that provider, with the exception of:(i)AI systems related to products covered by the Union harmonisation legislation listed in Annex I;(ii)AI systems referred to in point 2 of Annex III;(iii)AI systems provided by law enforcement authorities, border management authorities and financial institutions, insofar as those AI systems fall under Article 74(6); and(iv)AI systems referred to in point 8 of Annex III as regards the administration of justice;(b)AI systems that constitute or that are integrated into a very large online platform or very large online search engine designated in accordance with Regulation (EU) 2022/2065.The exclusive competence referred to in the first subparagraph shall apply to the providers of those systems. It shall apply to the deployers of those systems only when they are also the provider or form part of the same undertaking as the provider."
+    },
+    {
+      "chunk_id": "1aecfb2b0fd05595db475ecf169bcc0d7c56cdb8dff226f7a062354efb880454",
+      "article": "75",
+      "paragraph": "1a",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[9]/DIVISION[3]/ARTICLE[2]/PARAG[2]",
+      "raw_text": "1a.By way of derogation from Article 73, providers of high-risk AI systems subject to the competence of the AI Office pursuant to paragraph 1 of this Article shall report any serious incidents to the AI Office. Article 73 (2) to (9), shall apply mutatis mutandis. The AI Office shall promptly transmit the relevant information to the market surveillance authority of the Member State in the territory of which the provider or its legal representative is situated."
+    },
+    {
+      "chunk_id": "8808b9325b0622986d9359f7574436748b3d538e2532c6047261af2256514e63",
+      "article": "75",
+      "paragraph": "1b",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[9]/DIVISION[3]/ARTICLE[2]/PARAG[3]",
+      "raw_text": "1b.The authorities involved in the application of this Regulation shall cooperate actively with the AI Office and provide the AI Office the necessary assistance for the exercise of its powers, including, where necessary, in connection with inspections or other enforcement measures carried out in the territory of a Member State. To that end, those authorities shall enjoy the powers provided for pursuant to this Regulation and Regulation (EU) 2019/1020, and where relevant and limited to what is necessary to fulfil their tasks under this paragraph, in accordance with the applicable national procedures."
+    },
+    {
+      "chunk_id": "adac61c6dc757f94cee90bc032cdb06f6d5c1749148f687c25a42c12afb94c10",
+      "article": "75",
+      "paragraph": "1c",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[9]/DIVISION[3]/ARTICLE[2]/PARAG[4]",
+      "raw_text": "1c.When taking investigatory or enforcement action in the territory of a Member State that involves access to a public authority’s data or AI system, the AI Office shall be assisted by the relevant market surveillance authority."
+    },
+    {
+      "chunk_id": "82f3cdd1465ba42429d0e660e5428805058f7276164958ad925e467c1f0a89f2",
+      "article": "75",
+      "paragraph": "1d",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[9]/DIVISION[3]/ARTICLE[2]/PARAG[5]",
+      "raw_text": "1d.Before taking a decision that would have the effect of prohibiting or restricting the AI system being made available or put into service on a national market, or a decision to withdraw or recall the AI system from such market, the AI Office shall, without undue delay, notify the market surveillance authority competent for that market of its intention to take such a decision. The AI Office shall consult the authorities involved in the application of this Regulation, where appropriate, on any matter relating to the application and enforcement of this Regulation."
+    },
+    {
+      "chunk_id": "b66e90bf02d73aeb10936a8ebadb4f23c58d10347f247d246345032d1b7937bb",
+      "article": "75",
+      "paragraph": "1e",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[9]/DIVISION[3]/ARTICLE[2]/PARAG[6]",
+      "raw_text": "1e.The AI Office shall be responsible for conformity assessments and tests of AI systems referred to in paragraph 1 of this Article that are classified as high-risk and subject to a third-party conformity assessment pursuant to Article 43 before such AI systems are placed on the market or put into service. Those tests and assessments shall verify that the systems comply with the relevant requirements of this Regulation and may be placed on the market or put into service in the Union in accordance with this Regulation. The Commission shall entrust the performance of those tests or assessments to notified bodies designated in accordance with this Regulation, in which case the notified body shall act on behalf of the Commission. If a notified body to which the Commission has delegated tasks under this paragraph does not perform those tasks adequately, the Commission may withdraw the delegation with immediate effect.The fees for testing and assessment activities shall be levied on the provider of a high-risk AI system who has applied for a third-party conformity assessment to the Commission. The provider shall pay the costs related to the services entrusted by the Commission to the notified bodies in accordance with this Article directly to the notified body."
+    },
+    {
+      "chunk_id": "bfdafa5ceb2840ade0df1d2e01c0a68ce5dffbc3e5a796be6ab5bd536910b62b",
+      "article": "75",
+      "paragraph": "2",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[9]/DIVISION[3]/ARTICLE[2]/PARAG[7]",
+      "raw_text": "2.Where the relevant market surveillance authorities have sufficient reason to consider general-purpose AI systems that can be used directly by deployers for at least one purpose that is classified as high-risk pursuant to this Regulation to be non-compliant with the requirements laid down in this Regulation, they shall cooperate with the AI Office to carry out compliance evaluations, and shall inform the Board and other market surveillance authorities accordingly."
+    },
+    {
+      "chunk_id": "aa306d5d68705a7c63dc88794511319fe93a61b22df21e7a8a4797f873562ffa",
+      "article": "75",
+      "paragraph": "2a",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[9]/DIVISION[3]/ARTICLE[2]/PARAG[8]",
+      "raw_text": "2a.Where a market surveillance authority has well-founded and sufficient reasons to suspect that a provider or a deployer of an AI system referred to in paragraph 1 of this Article has infringed this Regulation, it may request, through the relevant single point of contact designated in accordance with Article 70(2), the AI Office to assess the matter in order to take the necessary supervisory and enforcement measures to ensure prompt compliance with this Regulation. Such a request shall be duly reasoned and shall include at least:(a)the name of the provider or the deployer concerned;(b)a description of the relevant facts, the provisions of this Regulation that have allegedly been infringed, and any well-founded and sufficient reasons for suspecting an infringement, including, where applicable, the description of the negative effects of the alleged infringement;(c)the market surveillance authority making the request.The AI Office shall take utmost account of the request and the market surveillance authority shall cooperate actively and provide the AI Office the necessary assistance for the exercise of its powers in accordance with paragraph 1a.The AI Office shall, without undue delay and in any event no later than four months following receipt of the request, inform the single point of contact of its intention to exercise its powers in accordance with Article 75a or of its reasons for not exercising its powers. If the AI Office decides to exercise its powers in accordance with Article 75a, it shall periodically inform that single point of contact about major developments in the proceedings and the outcome of such proceedings, without disclosing any confidential information."
+    },
+    {
+      "chunk_id": "9382bb045c8562b72f6a46fa4cc68b6d15a68213ec0d94468fd87fedd99d3a67",
+      "article": "75",
+      "paragraph": "3",
+      "recital": null,
+      "celex": "02024R1689-20260727",
+      "source_url": "http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.01/zip",
+      "source_xml_locator": "./CONS.DOC[1]/ENACTING.TERMS[1]/DIVISION[9]/DIVISION[3]/ARTICLE[2]/PARAG[9]",
+      "raw_text": "3.Where a market surveillance authority is unable to conclude its investigation of the high-risk AI system because of its inability to access certain information related to the general-purpose AI model despite having made all appropriate efforts to obtain that information, it may submit a reasoned request to the AI Office, by which access to that information shall be enforced. In that case, the AI Office shall supply to the applicant authority without delay, and in any event within 30 days, any information that the AI Office considers to be relevant in order to establish whether a high-risk AI system is non-compliant. Market surveillance authorities shall safeguard the confidentiality of the information that they obtain in accordance with Article 78 of this Regulation. The procedure provided for in Chapter VI of Regulation (EU) 2019/1020 shall apply mutatis mutandis."
+    },
+    {
+      "chunk_id": "be1af5d78f1e5dffa62eabb8c7a211e7b4e440d4d83f2246e71e03a0ea32f0f1",
+      "article": null,
+      "paragraph": null,
+      "recital": "143",
+      "celex": "32024R1689",
+      "source_url": "http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.02/zip",
+      "source_xml_locator": "./PREAMBLE[1]/GR.CONSID[1]/CONSID[143]",
+      "raw_text": "(143)In order to promote and protect innovation, it is important that the interests of SMEs, including start-ups, that are providers or deployers of AI systems are taken into particular account. To that end, Member States should develop initiatives, which are targeted at those operators, including on awareness raising and information communication. Member States should provide SMEs, including start-ups, that have a registered office or a branch in the Union, with priority access to the AI regulatory sandboxes provided that they fulfil the eligibility conditions and selection criteria and without precluding other providers and prospective providers to access the sandboxes provided the same conditions and criteria are fulfilled. Member States should utilise existing channels and where appropriate, establish new dedicated channels for communication with SMEs, including start-ups, deployers, other innovators and, as appropriate, local public authorities, to support SMEs throughout their development path by providing guidance and responding to queries about the implementation of this Regulation. Where appropriate, these channels should work together to create synergies and ensure homogeneity in their guidance to SMEs, including start-ups, and deployers. Additionally, Member States should facilitate the participation of SMEs and other relevant stakeholders in the standardisation development processes. Moreover, the specific interests and needs of providers that are SMEs, including start-ups, should be taken into account when notified bodies set conformity assessment fees. The Commission should regularly assess the certification and compliance costs for SMEs, including start-ups, through transparent consultations and should work with Member States to lower such costs. For example, translation costs related to mandatory documentation and communication with authorities may constitute a significant cost for providers and other operators, in particular those of a smaller scale. Member States should possibly ensure that one of the languages determined and accepted by them for relevant providers’ documentation and for communication with operators is one which is broadly understood by the largest possible number of cross-border deployers. In order to address the specific needs of SMEs, including start-ups, the Commission should provide standardised templates for the areas covered by this Regulation, upon request of the Board. Additionally, the Commission should complement Member States’ efforts by providing a single information platform with easy-to-use information with regards to this Regulation for all providers and deployers, by organising appropriate communication campaigns to raise awareness about the obligations arising from this Regulation, and by evaluating and promoting the convergence of best practices in public procurement procedures in relation to AI systems. Medium-sized enterprises which until recently qualified as small enterprises within the meaning of the Annex to Commission Recommendation 2003/361/ECCommission Recommendation of 6 May 2003 concerning the definition of micro, small and medium-sized enterprises (OJ L 124, 20.5.2003, p. 36). should have access to those support measures, as those new medium-sized enterprises may sometimes lack the legal resources and training necessary to ensure proper understanding of, and compliance with, this Regulation."
+    }
+  ],
+  "legacy_projection": [
+    {
+      "chunk_id": "b66e90bf02d73aeb10936a8ebadb4f23c58d10347f247d246345032d1b7937bb",
+      "excerpts": [
+        "The AI Office shall be responsible for conformity assessments and tests of AI systems referred to in paragraph 1 of this Article that are classified as high-risk and subject to a third-party conformity assessment pursuant to Article 43 before such AI systems are placed on the market or put into service. Those tests and assessments shall verify that the systems comply with the relevant requirements of this Regulation and may be placed on the market or put into service in the Union in accordance with this Regulation. The Commission shall entrust the performance of those tests or assessments to notified bodies designated in accordance with this Regulation, in which case the notified body shall act on behalf of the Commission. If a notified body to which the Commission has delegated tasks under this paragraph does not perform those tasks adequately, the Commission may withdraw the delegation with immediate effect.",
+        "The fees for testing and assessment activities shall be levied on the provider of a high-risk AI system who has applied for a third-party conformity assessment to the Commission. The provider shall pay the costs related to the services entrusted by the Commission to the notified bodies in accordance with this Article directly to the notified body."
+      ]
+    }
+  ],
+  "generation_attempts": 1,
+  "draft": "1.0.0-draft.1",
+  "human": {
+    "reviewer": null,
+    "date": null,
+    "blind_confirmed": null,
+    "claims": [
+      {
+        "claim": 1,
+        "legal": null,
+        "faithfulness": null,
+        "joint_support": null,
+        "pairs": [
+          {
+            "citation": 1,
+            "support": null,
+            "reason": null
+          }
+        ],
+        "legal_reason": null,
+        "context_reason": null,
+        "joint_reason": null
+      }
+    ],
+    "required": [],
+    "extra_qualifications": null,
+    "relevancy": null,
+    "relevance_reason": null,
+    "refusal": {
+      "should_refuse": null,
+      "did_refuse": null,
+      "correct_reason": null,
+      "explains_gap": null,
+      "speculates": null,
+      "overall_failure": null,
+      "reason": null
+    },
+    "context_useful": [
+      null
+    ],
+    "required_in_context": [],
+    "context_reason": null
+  }
+}

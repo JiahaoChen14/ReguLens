@@ -1,5 +1,7 @@
 # ReguLens Retriever 第一轮消融
 
+> **Historical** · 新评测遵循 [Evaluation Framework V2](evaluations/README.md)。
+
 ## 结论
 
 - **英文多跳首选下一轮验证 R4，中文多跳以 R1 Dense 为基线。** 在 Gold 无重合的开发组、最终 Top-10、每路候选 20 下，英文 R4 为 3/4，Dense 为 2/4；中文两者均为 3/4，Dense 的 nDCG@10 为 72.2%，高于 R4 的 59.0%。扩大到全部诊断题后，英文在该预算下二者同为 6/13，中文 Dense 为 5/13、R4 为 4/13。若需一个跨语言的多跳基线，Dense 较稳妥；单跳可以保留 R4 作对照。

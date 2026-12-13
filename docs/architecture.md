@@ -43,6 +43,8 @@ flowchart TD
 - **召回。** BGE-M3 提供语义向量，BM25 匹配法律词项、数字和坐标。同一索引内使用标准 RRF 合并两路排名。启用 Structural 后，在两套索引上检索并轮转至共享候选池，把含有同源原子的结构块与原子命中去重。
 - **重排。** BGE-Reranker-v2-m3 将查询和正文一同编码。共享池内每个目标分别排序，再轮转合并。直接调用 Retriever 的规则式拆分入口与在线 Agent 的模型计划入口各自独立。默认 Legacy + Atomic 的逐目标检索使用现有 Agent 轮转及 Article Cap。
 - **证据。** Evidence Recovery 对有效双语计划规范化目标表达，在轮转 CE 前 20 里按局部名次、目标覆盖、法律单元和新增原子选择最终证据。超过剩余正文预算的块可跳过，已覆盖的原子不重复交付。该路径最多 10 块、4096 正文 token。Evidence Coverage 审核是随后按研究目标判断证据是否充分的 LangGraph 节点。
-- **引文。** 结构命中在回答阶段投影回原子证据。生成器选择已有片段，程序核对原文和法律坐标，再单独调用模型检查主张是否得到支持。语义审核质量仍需要独立人工验证。
+- **引文。** 结构命中在回答阶段投影回原子证据。生成器选择已有片段，程序核对原文和法律坐标，再单独调用模型检查主张是否得到支持。该步骤属于 Agent 内部核验。运行结束后由 Codex 独立离线评分。
 
 代码见 [Agent 图与回退](../src/regulens/agent.py)、[双语目标](../src/regulens/retrieval_targets.py)、[检索入口](../src/regulens/retrieval.py)、[共享候选与选择](../src/regulens/dual_retrieval.py)、[引文验证](../src/regulens/agent_verifier.py)。开关及两种评测口径见 [环境与使用](setup_and_usage.md) 和 [实验历程](experiments.md)。
+
+> **Active** · 新评测遵循 [Evaluation Framework V2](evaluations/README.md)。
