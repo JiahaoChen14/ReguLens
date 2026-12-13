@@ -12,6 +12,7 @@ from regulens.retrieval_data import Corpus, hash_file
 DATA = ROOT / "evaluation/datasets"
 AUDIT = DATA / "candidate/v2"
 RELEASE = DATA / "original_20260727.jsonl"
+SPLIT_VERSION = "1.0.0-draft.3"
 EXTERNAL = ROOT / "data/evaluation/external"
 
 
@@ -44,7 +45,10 @@ def build_cases(chunks):
                                 ROOT / "tests/fixtures/external_benchmark", list(chunks.values()))
     decisions = {r["upstream"]["id"]: r for r in read_jsonl(AUDIT / "audit.jsonl")}
     splits = {r["group_id"]: r["split"] for r in read_jsonl(AUDIT / "candidate.jsonl")}
-    legacy = {r["upstream_question_id"]: r["split"] for r in read_jsonl(DATA / "agent_quality_v1.jsonl")}
+    source = DATA / f"agent_quality_v{SPLIT_VERSION}.jsonl"
+    if verify_release(source)["dataset_version"] != SPLIT_VERSION:
+        raise ValueError(f"Unexpected split source version: {source.name}")
+    legacy = {r["upstream_question_id"]: r["split"] for r in read_jsonl(source)}
     refs = {"dev": set(), "test": set()}
     cases = []
     for pair, mapped in zip(pairs, mappings, strict=True):
@@ -88,13 +92,18 @@ def load_cases(chunks, *, create=False):
     return cases
 
 
+def verify_release(dataset):
+    release = json.loads(dataset.with_suffix(".manifest.json").read_bytes())
+    if release["locked_test"] is not True or release["sha256"] != hash_file(dataset):
+        raise ValueError(f"Historical release mismatch: {dataset.name}")
+    return release
+
+
 def validate_releases():
     """Verify historical releases independently, never rebind their Gold."""
     for path in sorted(DATA.glob("agent_quality*.manifest.json")):
-        release = json.loads(path.read_bytes())
         dataset = path.with_name(path.name.removesuffix(".manifest.json") + ".jsonl")
-        if release["locked_test"] is not True or release["sha256"] != hash_file(dataset):
-            raise ValueError(f"Historical release mismatch: {dataset.name}")
+        release = verify_release(dataset)
         yield release["dataset_version"], release["sha256"]
 
 
