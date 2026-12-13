@@ -56,18 +56,6 @@ python -m pip install -r requirements.txt
 regulens validate
 ```
 
-在 Python 中运行下面的代码，即可复核上面的两段引文。一个文本块可能包含多个列表项，因此这里从返回的块中选出第 (c) 项。
-
-```python
-from regulens.knowledge import db_path, query
-
-db = db_path()
-article = query(db, article=16, point="c")[0]
-print(next(line for line in article["text"].splitlines() if line.startswith("(c)")))
-print(query(db, article=17, paragraph=1)[0]["text"])
-print(article["celex"], article["source_xml_locator"])
-```
-
 ## 让 Agent 回答问题
 
 按[本地部署指南](docs/guide.md)准备 CUDA、检索模型、Qdrant 双索引和 Ollama。默认由 Qwen3.5-9B 执行规划、生成和内部核验。
