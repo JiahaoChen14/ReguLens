@@ -1,0 +1,19 @@
+HTTP/1.1 303 
+Date: Wed, 09 Dec 2026 07:46:41 GMT
+Content-Length: 0
+Connection: keep-alive
+Cache-Control: no-store
+Location: http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.02/zip
+TCN: choice
+Content-Security-Policy: script-src 'self';
+
+HTTP/1.1 200 
+Date: Wed, 09 Dec 2026 07:46:41 GMT
+Content-Type: application/zip;charset=UTF-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+ETag: "Czp-20241017133819239"
+Last-Modified: Thu, 17 Oct 2024 11:38:19 GMT
+Cache-Control: no-cache
+Content-Security-Policy: script-src 'self';
+

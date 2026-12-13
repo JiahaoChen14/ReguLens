@@ -1,40 +1,84 @@
 # ReguLens
 
-ReguLens 是面向欧盟《人工智能法案》的法律研究 Agent。它在 EUR-Lex 官方英文语料上检索证据，支持中文和英文提问，以中文输出带英文原文引用的回答。条款位置、证据 ID 和引用片段可回查到固定知识快照。
+**面向 EU AI Act 的法规研究 Agent：支持中英文提问，通过检索与证据核验，为法律主张提供可追溯的英文法源依据。**
 
-Stage 10 在 13 道冻结多跳题的 26 条语言轨上，以双索引、双语目标规划和覆盖选择完成首轮检索评测。候选完整召回 **26/26**，重排前 20 **25/26**，最终前 10 **22/26**，最终 Chunk Recall **93.59%**。日常默认路径使用 Legacy Agent 和 Atomic Index。
+ReguLens 是一个可在本地运行的法规研究 Agent，面向 AI 产品进入欧盟市场的法规研究场景。用户可以使用中文或英文提出问题，系统通过混合检索和多阶段 Agent 工作流定位相关条款、追踪跨条款引用，并生成带有英文原文引证的中文回答。
 
-## 交互菜单
+当现有证据不足以支持可靠结论时，系统会指出缺失的证据或必要信息，而不是强行生成答案。
 
-按[本机运行说明](docs/evaluations/README.md)启动 Ollama 和 Qdrant，在 PowerShell 执行
+[离线试用](#离线试用) · [运行完整 Agent](docs/guide.md) · [评测方法](docs/evaluations/README.md)
 
-```powershell
-Set-Location 'G:\AI\ReguLens\ReguLens'
-& 'G:\AI\envs\regulens\python.exe' -X utf8 -m evaluation.cli
+评测共用固定题集、Python 指标和语义量表。默认由 Codex 离线评审，也可显式运行 `regulens evaluate RUN --reviewer llm` 让指定模型评分。
+
+## 从义务条款追到具体要求
+
+**示例问题：** 高风险 AI 系统提供者需要建立什么管理体系？具体要求见哪一条？
+
+EU AI Act 在不同条款之间存在明确的引用关系。以质量管理体系为例：
+
+| 法规位置 | 英文原文节选 | 在证据链中的作用 |
+|---|---|---|
+| Article 16(c) | "have a quality management system in place which complies with Article 17" | 明确提供者必须建立符合 Article 17 的质量管理体系。 |
+| Article 17(1) | "That system shall be documented in a systematic and orderly manner" | 进一步展开质量管理体系的具体要求，包括文件化要求及该款列出的其他事项。 |
+
+这两个条款展示了从义务定位到具体要求的引用关系。只找到 Article 16(c) 并不足以解释质量管理体系的具体要求，还需要继续追踪 Article 17 并获取相应证据。
+
+**ReguLens 的目标**是自动识别这类跨条款引用，补充检索证据，并在最终回答中保留可核对的英文原文和法律坐标。
+
+
+## 从检索到可复核的回答
+
+```mermaid
+flowchart LR
+    Q[中英文问题] --> P[拆解检索目标]
+    P --> R[混合检索与重排]
+    R --> C{证据覆盖目标？}
+    C -->|存在缺口且可补检| F[改写查询或沿引用展开]
+    F --> R
+    C -->|充分| V[生成主张并核验引文]
+    V -->|通过| A[中文回答与英文出处]
+    C -->|无法补齐| N[说明缺口或请求澄清]
+    V -->|重试后仍未通过| U[停止发布]
 ```
 
-菜单默认使用 Stage 10 C、策略 E、Qwen3.5-9B 和 BGE-M3 双索引。选择只在当前会话生效。
+- **同时保留上下文和引用精度。** [结构索引](src/regulens/structural_chunks.py)把引导语与列表项组织成法律单元，原子索引保留细粒度证据。两者共享来源映射，便于从检索结果回到 XML 原文。
+- **兼顾术语匹配和语义匹配。** [双索引检索器](src/regulens/dual_retrieval.py)结合 BGE-M3 向量检索与 BM25，通过 RRF 融合排名，再用交叉编码器重排候选。
+- **区分找到法条和证明主张。** [LangGraph 工作流](src/regulens/agent.py)按目标检查缺口，在预算内补检。[核验器](src/regulens/agent_verifier.py)检查引用位置、原文及其对主张的支持。评测还会单独检查哪些证据实际进入了生成上下文。
 
-- 输入 `4`，再输入「《欧盟人工智能法案》第 1 条规定的立法目的是什么？」。查看回答、英文引文、状态和用量。问题、回答与完整轨迹以明文保存到 `evaluation/runs/custom/ask_*/`，不会加入题库。
-- 输入 `3`，再输入 `a05`、`a05 a08` 或 `all`。仅接受 Dev，回车取消。查看 `evaluation/runs/dev_*/codex/python/summary.md`，后续按 Baseline 流程离线评分和回放。菜单不提供 Locked Test。
-- 输入 `1` 查看 Ollama 报告支持文本生成的本地模型，按编号切换。其他模型的结构化输出能力需实测。输入 `2` 检查并选择检索配置。首次检查模型指纹和索引可能需要一些时间。输入 `0` 退出。
+## 离线试用
 
-检索配置来自 `config/retrieval.toml` 和可选的 `config/profiles/*.toml`（同格式完整配置，沿用环境变量覆盖规则）。当前仅有 BGE-M3 配套索引。新增配置须使用现有编码器支持的模型，并提前为当前快照构建配套的原子和结构索引。菜单会校验两套 Dense 和 BM25 索引，校验失败时不会自动重建或回退。
-
-## 完整 Agent Baseline
-
-启动本机 Qdrant 和 Ollama 后，从仓库根运行下列命令。默认 Dev 34 题，使用 Qwen3.5-9B、Stage 10 C 和策略 E。命令完成后由当前会话中的 Codex 离线评分，Python 汇总。详见[运行、离线回放及题目清单](docs/evaluations/README.md)。
+在仓库根目录使用 Python 3.11。安装依赖后，以下验证和查询均无需 GPU、模型服务或 API 密钥。
 
 ```powershell
-& 'G:\AI\envs\regulens\python.exe' -X utf8 -m evaluation.baseline --split dev
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+regulens validate
 ```
 
-## 文档
+在 Python 中运行下面的代码，即可复核上面的两段引文。一个文本块可能包含多个列表项，因此这里从返回的块中选出第 (c) 项。
 
-- [文档总入口](docs/README.md) · 项目介绍、架构、实验、运行与各阶段交接
-- [环境与使用](docs/setup_and_usage.md) · 安装、索引验证、命令和回滚
-- [Stage 10 冻结复算](docs/setup_and_usage.md#stage-10-replay) · 精确配置、索引与模型身份、冻结输入和运行命令
-- [实验历程](docs/experiments.md) · Stage 01–10 的结论、比较口径与原始报告
-- [Stage 11 收尾交接](docs/handoffs/stage_11.md) · 文档变更、验证结果与后续建议
+```python
+from regulens.knowledge import db_path, query
 
-> **Active** · 新评测遵循 [Evaluation Framework V2](docs/evaluations/README.md)。
+db = db_path()
+article = query(db, article=16, point="c")[0]
+print(next(line for line in article["text"].splitlines() if line.startswith("(c)")))
+print(query(db, article=17, paragraph=1)[0]["text"])
+print(article["celex"], article["source_xml_locator"])
+```
+
+## 让 Agent 回答问题
+
+按[本地部署指南](docs/guide.md)准备 CUDA、检索模型、Qdrant 双索引和 Ollama。默认由 Qwen3.5-9B 执行规划、生成和内部核验。
+
+```powershell
+regulens check
+regulens ask "高风险 AI 系统提供者的质量管理体系需要涵盖哪些事项？请列出英文依据。"
+```
+
+## 适用范围
+
+法源限定为 EUR-Lex 英文版 Regulation (EU) 2024/1689。仓库固定使用 [2026-07-27 合并文本](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727)，另收录[原始公布文本](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689)的 180 条序言。提问语言不改变法源。快照不会自动追踪修法，也不覆盖成员国法律或其他法规。
+
+回答供研究和人工复核使用。作出合规判断前，请核对适用版本、条款上下文和具体事实。

@@ -5,19 +5,26 @@ import tomllib
 from pathlib import Path
 
 
-def load_env_file(path: Path) -> None:
-    """Load KEY=VALUE entries without overriding variables already in the process."""
+def env_values(path: Path) -> dict[str, str]:
+    """Parse simple KEY=VALUE files without mutating the environment."""
+    values = {}
     if not path.exists():
-        return
-    for raw in path.read_text(encoding="utf-8").splitlines():
+        return values
+    for raw in path.read_text(encoding="utf-8-sig").splitlines():
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
         key = key.strip()
         value = value.strip().strip('"').strip("'")
-        if key and key not in os.environ:
-            os.environ[key] = value
+        if key:
+            values.setdefault(key, value)
+    return values
+
+
+def load_env_file(path: Path) -> None:
+    for key, value in env_values(path).items():
+        os.environ.setdefault(key, value)
 
 
 def load_settings(project_root: Path | None = None) -> dict:

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "regulens"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "httpx>=0.27,<1",
+  "langgraph==1.3.1",
+  "pydantic==2.14.4",
+  "qdrant-client==1.20.0",
+]
+
+[project.optional-dependencies]
+retrieval = ["transformers==5.27.0", "safetensors==0.8.0", "tokenizers==0.23.3"]
+evaluation = ["snowballstemmer==3.2.1", "tokenizers==0.23.3"]
+ragas = ["ragas==0.4.4", "openai>=1"]
+dev = ["ruff>=0.9"]
+
+[project.scripts]
+regulens = "evaluation.command:main"
+
+[tool.setuptools]
+packages = ["regulens", "evaluation"]
+package-dir = {regulens = "src/regulens", evaluation = "evaluation"}
+
+[tool.setuptools.package-data]
+regulens = ["agent_prompts/*.txt"]

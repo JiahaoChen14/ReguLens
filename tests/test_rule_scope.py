@@ -13,7 +13,7 @@ from regulens.agent_verifier import ConditionalCrossReferenceSupport
 from regulens.rule_scope import rule_links
 from regulens.retrieval_targets import rewrite_rejection
 
-RUNS = Path(__file__).resolve().parents[1] / "evaluation/runs"
+RUNS = Path(__file__).resolve().parents[1] / "experiments/runs/dev"
 DEV = ["baseline_20261212_223631_496339", "baseline_20261212_224705_134027"]
 
 

@@ -57,7 +57,7 @@ class CudaModels:
             import torch
             from transformers import AutoModel, AutoModelForSequenceClassification, AutoTokenizer
         except ImportError as exc:
-            raise ModelInferenceError("Install requirements-stage03.txt in the regulens environment") from exc
+            raise ModelInferenceError("Install CUDA PyTorch and the retrieval extra in the regulens environment") from exc
         with self.lock:
             try:
                 if not torch.cuda.is_available():

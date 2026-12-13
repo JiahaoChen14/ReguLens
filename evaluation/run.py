@@ -1,8 +1,7 @@
-"""Capture or replay ReguLens evaluation from the project root."""
+"""Stage diagnostics. For Agent evaluation use regulens evaluate RUN --reviewer codex|llm."""
 
 import argparse
 from contextlib import ExitStack
-from dataclasses import replace
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -11,6 +10,7 @@ import tomllib
 
 from qdrant_client.http.exceptions import ApiException
 
+from regulens.workflow import bilingual_recovery as stage10_c
 from regulens.agent import AgentConfig, ReguLensAgent
 from regulens.agent_model import ChatModel
 from regulens.agent_retrieval import SnapshotEvidence
@@ -50,16 +50,11 @@ def parser():
     command.add_argument("--provider", choices=("ollama", "openai_compatible"))
     command.add_argument("--cutoffs", default="1,3,5,10")
     command.add_argument("--replay", type=Path, help="Reuse a complete observations.json")
-    command.add_argument("--judge", action=argparse.BooleanOptionalAction, default=None,
-                         help="Use the configured Judge; replay defaults to offline")
+    command.add_argument("--judge", action="store_true", help=argparse.SUPPRESS)
+    command.add_argument("--no-judge", action="store_true", help=argparse.SUPPRESS)
     command.add_argument("--rebind", type=Path, help="Explicit Dev Gold rebinding authorization JSON for --replay")
     command.add_argument("--reviews", type=Path, help="Independent human labels for the replayed observations")
     return command
-
-
-def stage10_c(config):
-    return replace(config, target_planner="bilingual", evidence_recovery=True,
-                   structural=replace(config.structural, enabled=True, ce_query_mode="target_query"))
 
 
 def observe(case, stages, retriever, agent, strategy, cutoffs, mode, chunks, config):
@@ -115,6 +110,8 @@ def usage(rows):
 def main(argv=None):
     command = parser()
     args = command.parse_args(argv)
+    if args.judge:
+        command.error("For model scoring use regulens evaluate RUN --reviewer llm on a benchmark directory")
     corpus = release_corpus(args.dataset) if args.validate or args.replay else Corpus.active()
     chunks = {r["chunk_id"]: r for r in corpus.chunks()}
     release, cases = load_dataset(args.dataset, corpus, chunks)
@@ -142,7 +139,7 @@ def main(argv=None):
             raise ValueError
     except ValueError:
         command.error("--cutoffs requires positive comma-separated integers")
-    directory = args.output or Path("evaluation/runs") / started.strftime("%Y%m%dT%H%M%S%fZ")
+    directory = args.output or Path("experiments/runs/history") / started.strftime("%Y%m%dT%H%M%S%fZ")
     scoring_dataset = dataset_identity(release)
     if args.replay:
         approval = args.rebind.read_bytes() if args.rebind else None
@@ -215,34 +212,17 @@ def main(argv=None):
                                                   "manifest": manifest, "cases": raw})
     write_json(directory / "review_schema.json", RunReviews.model_json_schema())
     manifest["observations_sha256"] = hash_file(directory / "observations.json")
-    with ExitStack() as stack:
-        judge = None
-        judge_unavailable = None
-        use_judge = bool(args.judge)
-        manifest["judge_mode"] = "disabled" if not use_judge else "configured_if_available"
-        if "generation" in stages and not args.capture_draft and use_judge:
-            from .ragas_eval import RagasJudge
-            try:
-                judge = RagasJudge.from_env()
-                if judge is None and args.judge:
-                    judge_unavailable = {"error_type": "UnconfiguredJudgeProvider"}
-            except (ImportError, ValueError) as exc:
-                judge_unavailable = {"error_type": type(exc).__name__}
-            if judge:
-                stack.callback(judge.close)
-        manifest["judge"] = judge.description(manifest.get("agent_model")) if judge else None
-        manifest["judge_configuration_error"] = judge_unavailable
-        evaluated = [evaluate(case, row, manifest, chunks,
-                              reviews.cases.get(case.question_id) if reviews else None, judge)
-                     for case, row in zip(selected, raw, strict=True)]
-        flag_bilingual_gaps(evaluated, max(manifest["retrieval"]["cutoffs"]))
-        manifest["judge_usage"] = judge.usage() if judge else None
-    manifest["new_judge_llm_calls"] = judge.chat_calls if judge else 0
+    manifest.update(judge_mode="disabled", judge=None, judge_configuration_error=None,
+                    judge_usage=None, new_judge_llm_calls=0)
+    evaluated = [evaluate(case, row, manifest, chunks,
+                          reviews.cases.get(case.question_id) if reviews else None)
+                 for case, row in zip(selected, raw, strict=True)]
+    flag_bilingual_gaps(evaluated, max(manifest["retrieval"]["cutoffs"]))
     manifest["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
     manifest["elapsed_ms"] = (perf_counter() - clock) * 1000
     export(directory, manifest, raw, evaluated)
     print(f"Results in {directory}", flush=True)
-    return int(bool(judge_unavailable) or any(row["errors"] or row.get("agent", {}).get("status") == "error"
+    return int(any(row["errors"] or row.get("agent", {}).get("status") == "error"
                                               for row in raw))
 
 

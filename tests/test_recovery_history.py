@@ -9,7 +9,7 @@ from test_agent import ReguLensAgent
 from regulens.knowledge import active_snapshot, get_chunk
 
 
-RUNS = Path(__file__).resolve().parents[1] / "evaluation" / "runs"
+RUNS = Path(__file__).resolve().parents[1] / "experiments" / "runs" / "dev"
 DEV = {
     "baseline_20261212_175801_593305": "a09 a10 s08 s13 s21 x03 x44 x67 x68 x78",
     "baseline_20261212_171252_807682": "a10 s08 s13 s21 u05 x03 x78",

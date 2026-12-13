@@ -19,9 +19,9 @@ class ConsoleTests(unittest.TestCase):
                 cli.dev(["a01"], cli.base.MODEL, self.config)
             capture.assert_not_called()
 
-    def test_custom_config_rejected_for_test_before_service_access(self):
+    def test_partial_custom_test_rejected_before_service_access(self):
         with patch.object(cli.base, "installed") as installed:
-            with self.assertRaisesRegex(ValueError, "Dev only"):
+            with patch.object(cli.base, "load_cases", return_value=[SimpleNamespace(split="test", question_id="a01")]), self.assertRaisesRegex(ValueError, "complete frozen split"):
                 cli.base.capture(None, [SimpleNamespace(split="test")], None, {}, config=self.config)
             installed.assert_not_called()
 

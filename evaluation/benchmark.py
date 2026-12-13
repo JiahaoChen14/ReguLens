@@ -80,7 +80,22 @@ def load_cases(chunks, *, create=False):
             stream.write(data)
     if data != RELEASE.read_bytes():
         raise ValueError("Original QA or reference mapping changed. Use a new dataset version.")
+    release = json.loads(RELEASE.with_suffix(".manifest.json").read_bytes())
+    if (release["sha256"] != hash_file(RELEASE) or release["locked_test"] is not True
+            or release["dataset_version"] != RELEASE.stem
+            or release["split"] != {k: [q.question_id for q in cases if q.split == k] for k in ("dev", "test")}):
+        raise ValueError("Frozen QA manifest mismatch")
     return cases
+
+
+def validate_releases():
+    """Verify historical releases independently, never rebind their Gold."""
+    for path in sorted(DATA.glob("agent_quality*.manifest.json")):
+        release = json.loads(path.read_bytes())
+        dataset = path.with_name(path.name.removesuffix(".manifest.json") + ".jsonl")
+        if release["locked_test"] is not True or release["sha256"] != hash_file(dataset):
+            raise ValueError(f"Historical release mismatch: {dataset.name}")
+        yield release["dataset_version"], release["sha256"]
 
 
 if __name__ == "__main__":

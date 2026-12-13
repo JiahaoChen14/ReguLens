@@ -109,7 +109,7 @@ class ConditionTests(unittest.TestCase):
         self.assertEqual(result["retriever_calls"], 1)
 
 
-RUNS = Path(__file__).resolve().parents[1] / "evaluation/runs"
+RUNS = Path(__file__).resolve().parents[1] / "experiments/runs/dev"
 TIMES = ("171252_807682", "175801_593305", "195319_133484", "202731_461216")
 
 

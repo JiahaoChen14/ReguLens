@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import os
+from urllib.parse import urlsplit
 from typing import Protocol
 
 import httpx
@@ -10,6 +11,8 @@ from pydantic import BaseModel, TypeAdapter
 from .agent_schema import ScopeRole
 from .config import load_settings
 
+OLLAMA = "http://127.0.0.1:11434"
+MODEL = "qwen3.5:9b-q4_K_M"
 DEEPSEEK_URL = "https://api.deepseek.com"
 DEEPSEEK_OPTIONS = {"temperature": 0, "max_tokens": 2048, "thinking": {"type": "disabled"},
                     "response_format": {"type": "json_object"}}
@@ -38,12 +41,30 @@ def response_schema(stage, data, schema):
     return spec
 
 
+def connection(provider=None, model=None, endpoint=None):
+    settings = load_settings()["llm"]
+    selected = provider or os.getenv("REGULENS_LLM_PROVIDER") or settings["provider"]
+    if selected not in settings["providers"]:
+        raise ValueError("Unknown model provider")
+    profile = settings["providers"][selected]
+    default_url = {"ollama": OLLAMA, "deepseek": DEEPSEEK_URL}.get(selected, "")
+    url = endpoint or os.getenv(profile["base_url_env"]) or default_url
+    name = model or os.getenv(profile["model_env"]) or (MODEL if selected == "ollama" else "")
+    key = os.getenv(profile["api_key_env"]) if "api_key_env" in profile else None
+    if not name or not url:
+        raise ValueError("Set the model and base URL for the selected provider")
+    return selected, url.rstrip("/"), name, key
+
+
 class ChatModel:
     def __init__(self, provider, base_url, model, api_key=None, *, context=12288, timeout=180):
+        url = urlsplit(base_url or "")
+        if url.scheme not in {"http", "https"} or not url.hostname or url.username is not None or url.query or url.fragment:
+            raise ValueError("Use an HTTP(S) endpoint without credentials, query or fragment")
         if provider == "deepseek" and (base_url != DEEPSEEK_URL or not api_key):
             raise ValueError("DeepSeek requires the official endpoint and DEEPSEEK_API_KEY")
         if provider not in {"ollama", "openai_compatible", "deepseek"} or not base_url or not model:
-            raise ValueError("Configure the provider, base URL and model before running Stage 04")
+            raise ValueError("Configure the provider, base URL and model before inference")
         self.provider = provider
         self.base_url = base_url.rstrip("/")
         self.model = model
@@ -53,13 +74,7 @@ class ChatModel:
 
     @classmethod
     def from_settings(cls, provider=None):
-        settings = load_settings()["llm"]
-        selected = provider or os.getenv("REGULENS_LLM_PROVIDER") or settings["provider"]
-        profile = settings["providers"][selected]
-        return cls(selected,
-                   os.getenv(profile["base_url_env"], "http://127.0.0.1:11434" if selected == "ollama" else ""),
-                   os.getenv(profile["model_env"], ""),
-                   os.getenv(profile["api_key_env"]) if "api_key_env" in profile else None)
+        return cls(*connection(provider))
 
     def complete(self, stage, system, data, schema):
         compact = stage in {"coverage", "verify"} and not data.get("cross_references")

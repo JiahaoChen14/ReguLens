@@ -24,6 +24,11 @@ data/raw/**
 !data/raw/**/
 !data/raw/**/.gitkeep
 !data/raw/manifest.json
+!data/raw/en/formex/*.xml
+!data/raw/en/original/*.xml
+!data/raw/en/Regulation_EU_2024_1689_EN_02024R1689-20260727_001.001.fmx4.zip
+!data/raw/en/original/original_eng.zip
+!data/raw/en/original/original_eng.headers
 *.log
 *.part
 *.tmp
@@ -37,14 +42,17 @@ data/retrieval/
 evaluation/runs/
 APPLY_PATCH.txt
 
-/docs/evaluations/*
-!/docs/evaluations/README.md
-!/docs/evaluations/benchmark_provenance.md
-!/docs/evaluations/legal_version_audit.md
-!/docs/evaluations/benchmark_design.md
-!/docs/evaluations/bilingual_evaluation_protocol.md
-!/docs/evaluations/rag_evaluation_protocol.md
-!/docs/evaluations/answer_evaluation_protocol.md
-!/docs/evaluations/agent_evaluation_protocol.md
-!/docs/evaluations/efficiency_evaluation_protocol.md
-!/docs/evaluations/ai_semantic_review_protocol.md
+*.egg-info/
+build/
+dist/
+
+# Machine-local experiments, raw outputs, one-off scripts and scratch tests.
+/experiments/
+/evaluation/annotation/
+/evaluation/audits/
+/evaluation/reviews/
+/docs/handoffs/
+/docs/reproducibility/
+/docs/evaluations/reports.md
+/scripts/local/
+/tests/local/

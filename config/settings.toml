@@ -22,7 +22,7 @@ prefer_formex = true
 allow_html_fallback = true
 
 [llm]
-provider = "openai_compatible"
+provider = "ollama"
 
 [llm.providers.openai_compatible]
 base_url_env = "OPENAI_BASE_URL"
@@ -32,3 +32,8 @@ model_env = "OPENAI_MODEL"
 [llm.providers.ollama]
 base_url_env = "OLLAMA_BASE_URL"
 model_env = "OLLAMA_MODEL"
+
+[llm.providers.deepseek]
+base_url_env = "DEEPSEEK_BASE_URL"
+api_key_env = "DEEPSEEK_API_KEY"
+model_env = "DEEPSEEK_MODEL"

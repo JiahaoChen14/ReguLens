@@ -11,7 +11,7 @@ from regulens.agent_schema import EvidenceSupport
 from regulens.knowledge import active_snapshot, get_chunk
 
 
-RUNS = Path(__file__).resolve().parents[1] / "evaluation/runs"
+RUNS = Path(__file__).resolve().parents[1] / "experiments/runs/dev"
 DEV = ["baseline_20261212_171252_807682", "baseline_20261212_175801_593305"]
 
 

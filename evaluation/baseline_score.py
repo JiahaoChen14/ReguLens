@@ -112,36 +112,47 @@ def task(case, row, law):
     return data
 
 
-def judge_case(path, observation_hash, data, *, legacy=None, prepare=False):
+def judge_case(path, observation_hash, data, *, archive=None, prepare=False, reviewer="Codex", invoke=None):
     schema = Refusal if not data["answerable"] else Verdict if data["status"] == "answered" else Workflow
     prompt = RUBRIC + (REFUSAL_RULE if schema is Refusal else "")
     request = dict(prompt=prompt, data=data, schema=schema.model_json_schema(),
                    observation_sha256=observation_hash)
-    if legacy:
-        name, digest = legacy
+    usage = None
+    if archive:
+        name, digest = archive
         request.update(model=name, digest=digest, options=dict(
             temperature=0, seed=42, num_ctx=16384, num_predict=2048, think=False))
         saved = json.loads(path.read_bytes())
         response = saved["response"]
         if (saved["key"] != object_digest(request) or saved["request"] != request
                 or object_digest(response) != saved["response_sha256"]):
-            raise ValueError("Legacy Judge binding mismatch")
+            raise ValueError("Archived review binding mismatch")
         decision = schema.model_validate_json(response["content"])
+        usage = {k: response[k] for k in ("input_tokens", "output_tokens")}
     else:
-        request.update(reviewer="Codex", question_id=path.stem)
+        request.update(reviewer=reviewer, question_id=path.stem)
         key = object_digest(request)
         packet = dict(key=key, request=request)
         source = path.parent.parent / "tasks" / path.name
-        if prepare and not source.exists():
+        if (prepare or invoke) and not source.exists():
             write_json(source, packet)
         if json.loads(source.read_bytes()) != packet:
-            raise ValueError("Changed Codex task")
+            raise ValueError("Changed review task")
         if prepare:
             return None, None
+        if invoke and not path.exists():
+            raw, usage = invoke(request)
+            decision = schema.model_validate(raw, strict=True)
+            write_json(path, dict(key=key, reviewer=reviewer, decision=decision.model_dump(), usage=usage))
         saved = json.loads(path.read_bytes())
-        if saved["key"] != key or saved["reviewer"] != "Codex":
-            raise ValueError("Wrong Codex review binding")
+        if not isinstance(saved, dict) or saved["key"] != key or saved["reviewer"] != reviewer:
+            raise ValueError("Wrong review binding")
         decision = schema.model_validate(saved["decision"], strict=True)
+        if reviewer != "Codex":
+            usage = saved["usage"]
+            if not isinstance(usage, dict) or any(type(usage.get(k)) is not int or usage[k] < 0
+                                                  for k in ("input_tokens", "output_tokens")):
+                raise ValueError("Invalid reviewer usage")
     result = dict.fromkeys(AXES, "na")
     result.update(decision.model_dump())
     if schema is Refusal:
@@ -156,7 +167,7 @@ def judge_case(path, observation_hash, data, *, legacy=None, prepare=False):
         result["faithfulness"] = "na"
     if data["coverage_text"] is None:
         result["evidence_decision"] = result["research_decision"] = "unknown"
-    return result, ({k: response[k] for k in ("input_tokens", "output_tokens")} if legacy else None)
+    return result, usage
 
 
 def reference_hits(case, ids):
@@ -230,22 +241,29 @@ def aggregate(results):
     return summary
 
 
-def score_run(folder, rows, chunks, manifest, *, prepare=False, legacy=False):
+def score_run(folder, rows, chunks, manifest, *, prepare=False, archive=False, reviewer="codex", invoke=False):
     law = {r["locator"]: r["current_2026"] for r in read_jsonl(AUDIT / "evidence.jsonl")}
     results = []
-    base = folder / "codex"
+    if reviewer not in ("codex", "llm") or (invoke and (prepare or reviewer != "llm" or archive)):
+        raise ValueError("Invalid reviewer or review mode")
+    base = folder / reviewer
+    identity, callback = "Codex", None
+    if reviewer == "llm":
+        from .reviewer import configure
+        identity, callback = configure(base, invoke)
     binding = None
-    if legacy:
+    if archive:
         (binding,) = [(k, v) for k, v in manifest["ollama"]["models"].items()
                       if k != manifest["agent_model"]["model"]]
     for case, row in rows:
         result = facts(case, row, chunks)
         result["judge"] = {}
         if result["status"] != "error":
-            path = (folder / "judge" if legacy else base / "reviews") / (case.question_id + ".json")
+            path = (folder / "judge" if archive else base / "reviews") / (case.question_id + ".json")
             try:
                 verdict, usage = judge_case(path, manifest["observations"][case.question_id],
-                                            task(case, row, law), legacy=binding, prepare=prepare)
+                                            task(case, row, law), archive=binding, prepare=prepare,
+                                            reviewer=identity, invoke=callback)
                 if verdict:
                     result["judge"] = verdict
                     result["review_sha256"] = hash_file(path)
@@ -259,12 +277,16 @@ def score_run(folder, rows, chunks, manifest, *, prepare=False, legacy=False):
     if prepare or any(r.get("judge_error") for r in results):
         for key in ("correct_complete", "correct_refusal", "fabrication", "refusal_assessed"):
             summary[key] = ratio(0, 0)
-    output = folder / "replay" if legacy else base / ("python" if prepare else "scores")
-    label = "Historical" if legacy else "Codex pending" if prepare else "Codex"
-    write_json(output / "results.json", dict(reviewer=label, manifest_sha256=hash_file(folder / "manifest.json"),
+    output = folder / "replay" if archive else base / ("python" if prepare else "scores")
+    if manifest["split"] == "test" and output.exists():
+        from uuid import uuid4
+        output = folder / "reports" / uuid4().hex
+    run_mode = manifest.get("run_mode", "historical")
+    label = f"LLM/{binding[0]}@{binding[1]}" if archive else identity + (" pending" if prepare else "")
+    write_json(output / "results.json", dict(reviewer=label, run_mode=run_mode, manifest_sha256=hash_file(folder / "manifest.json"),
                                            evaluator_sha256=hash_file(Path(__file__)),
                                            summary=summary, cases=results))
-    lines = ["# ReguLens " + manifest["split"] + " · " + label, "", "| Metric | Count |", "|---|---:|"]
+    lines = ["# ReguLens " + manifest["split"] + " · " + run_mode + " · " + label, "", "| Metric | Count |", "|---|---:|"]
     for key in ("correct_complete", "false_refusal", "refusal_status", "refusal_assessed", "correct_refusal", "fabrication",
                 "citation_valid", "correction_recovery"):
         v = summary[key]
@@ -272,7 +294,12 @@ def score_run(folder, rows, chunks, manifest, *, prepare=False, legacy=False):
     for key, info in summary["retrieval"].items():
         v = info["full"]
         value = f"{v['numerator']}/{v['denominator']}" if v["denominator"] else "n/a"
+        mean = info["mean_recall"]["value"]
+        if mean is not None:
+            lines.append(f"| Mean recall ({key}) | {mean:.2%} |")
         lines.append(f"| Full recall ({key}) | {value} |")
+    for axis, distribution in summary["semantic"].items():
+        lines.append(f"| {axis} | " + ", ".join(f"{k}={v}" for k, v in distribution.items()) + " |")
     metrics = summary["efficiency"]
     for name in ("input", "output"):
         record = metrics["tokens"][name]["reported_per_question"]
@@ -290,5 +317,7 @@ def score_run(folder, rows, chunks, manifest, *, prepare=False, legacy=False):
         grades = [r["judge"].get(k, "-") for k in AXES]
         lines.append("| " + " | ".join([r["question_id"], r["status"], *grades]) + " |")
     (output / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if not prepare and not archive and output.parent == folder / "reports":
+        write_json(base / "latest.json", {"report": output.name})
     print(output / "summary.md")
     return int(any(r.get("judge_error") or r["status"] == "error" for r in results))

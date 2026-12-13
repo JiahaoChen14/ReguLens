@@ -13,7 +13,7 @@ from regulens.agent_verifier import verify_claims
 from regulens.knowledge import active_snapshot, get_chunk
 
 
-RUNS = Path(__file__).resolve().parents[1] / "evaluation/runs"
+RUNS = Path(__file__).resolve().parents[1] / "experiments/runs/dev"
 DEV = "a05 a08 a09 a10 s02 s03 s04 s05 s08 s11 s13 s17 s21 x03 x12 x18 x19 x44 x46 x50 x52 x54 x65 x67 x68 x69 x78 x80".split()
 TIMES = ("171252_807682", "175801_593305", "195319_133484", "202731_461216")
 

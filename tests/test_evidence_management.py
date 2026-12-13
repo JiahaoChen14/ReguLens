@@ -14,7 +14,7 @@ from regulens.knowledge import active_snapshot, get_chunk
 from regulens.retrieval_config import load_retrieval_config
 
 
-DEV = (Path(__file__).resolve().parents[1] / "evaluation/runs" /
+DEV = (Path(__file__).resolve().parents[1] / "experiments/runs/dev" /
        "baseline_20261212_175801_593305/observations")
 
 

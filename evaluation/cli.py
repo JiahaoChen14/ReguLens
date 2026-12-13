@@ -1,4 +1,4 @@
-"""Local Stage 10 C console. Run from the project root with python -m evaluation.cli."""
+"""Local bilingual recovery console. Run from the project root with python -m evaluation.cli."""
 from contextlib import closing
 from datetime import datetime
 from time import perf_counter
@@ -9,21 +9,14 @@ from . import baseline as base
 from .efficiency import per_case
 from regulens.structural_chunks import structural_index_config
 
-RUNS = base.ROOT / "evaluation/runs"
+RUNS = base.ROOT / "experiments/runs"
 
 
 def available_models():
-    with httpx.Client(base_url=base.OLLAMA, trust_env=False, timeout=15) as client:
-        tags = client.get("/api/tags").raise_for_status().json()["models"]
-        names = []
-        for tag in tags:
-            name = tag["name"]
-            if "deepseek" in name.lower() or tag.get("remote_host"):
-                continue
-            info = client.post("/api/show", json={"model": name}).raise_for_status().json()
-            if "completion" in info.get("capabilities", []) and not info.get("remote_host"):
-                names.append(name)
-        return sorted(names, key=lambda name: (name != base.MODEL, name))
+    _, endpoint, preferred, _ = base.connection("ollama")
+    with httpx.Client(base_url=endpoint.removesuffix("/api"), trust_env=False, timeout=15) as client:
+        names = [tag["name"] for tag in base.local_models(client)]
+        return sorted(names, key=lambda name: (name != preferred, name))
 
 
 def profiles():
@@ -67,19 +60,24 @@ def run_folder(prefix):
     return RUNS / (prefix + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
 
 
-def ask(question, name, config):
+def ask(question, name, config, *, provider="ollama", endpoint=None, profile="bilingual-recovery",
+        strategy="cross-reference", mode="hybrid_rerank", budget=None):
     print("正在检查模型和索引，随后运行完整 Agent…", flush=True)
-    service = base.installed(name)
-    budget = base.AgentConfig()
-    with base.Retriever(config) as retriever, closing(base.ObservedModel("ollama", base.OLLAMA, name)) as model:
+    if profile in ("stage10-c", "bilingual-recovery"):
+        config = base.stage10_c(config)
+        profile = "bilingual-recovery"
+    base.validate_mode(config, mode)
+    credentials, service = base.setup_model(provider, name, endpoint)
+    budget = budget or base.AgentConfig()
+    with base.Retriever(config) as retriever, closing(base.ObservedModel(*credentials)) as model:
         retriever.validate_indexes()
         corpus = retriever.corpus
-        manifest = base.provenance(config, corpus, budget, model, "hybrid_rerank", base.STAGES, [10])
-        manifest.update(profile="stage10-c", strategy="E", ollama=service, kind="custom",
-                        model_options=base.MODEL_OPTIONS,
+        manifest = base.provenance(config, corpus, budget, model, mode, base.STAGES, [10])
+        manifest.update(profile=profile, strategy=strategy, kind="custom",
                         started_at=datetime.now().astimezone().isoformat())
-        manifest["agent_model"]["model_digest"] = service["models"][name]
-        agent = base.ReguLensAgent(retriever, model, config=budget, evidence=base.SnapshotEvidence(corpus.path))
+        base.record_model(manifest, service, provider, credentials[2])
+        agent = base.ReguLensAgent(retriever, model, config=budget, retrieval_mode=mode,
+                                   evidence=base.SnapshotEvidence(corpus.path))
         model.checkpoints = []
         folder = run_folder("custom/ask_")
         folder.mkdir(parents=True, exist_ok=False)
@@ -87,7 +85,7 @@ def ask(question, name, config):
         row = dict(question=question, errors={}, coverage_inputs=model.checkpoints)
         start = perf_counter()
         try:
-            row["agent"] = agent.invoke(question, strategy="E")
+            row["agent"] = agent.invoke(question, strategy=base.WORKFLOWS[strategy])
         except Exception as exc:
             row["errors"]["agent"] = type(exc).__name__
             raise
@@ -104,12 +102,13 @@ def dev(ids, name, config):
     corpus = base.Corpus.active()
     chunks = {c["chunk_id"]: c for c in corpus.chunks()}
     cases = base.select(base.load_cases(chunks), "dev", ids)
-    folder = run_folder("dev_")
+    folder = run_folder("pilot/dev_" if ids else "dev/dev_")
     print("Dev", len(cases), "题，记录目录", folder, flush=True)
     base.capture(folder, cases, corpus, chunks, model_name=name, config=config, on_result=display)
     if base.report(folder, corpus, chunks, cases, prepare=True):
         print("部分题目运行出错，请检查 observations。")
-    print("Python 报告", folder / "codex/python/summary.md", "（Codex 语义评分待评）")
+    print("Python 报告", folder / "codex/python/summary.md", "（语义待评，默认 Codex）")
+    print(f"选择其他 LLM 评分可运行 regulens evaluate \"{folder}\" --reviewer llm")
 
 
 def label(config):
@@ -117,10 +116,10 @@ def label(config):
 
 
 def main():
-    name = base.MODEL
+    _, _, name, _ = base.connection("ollama")
     config = base.stage10_c(base.load_retrieval_config())
     while True:
-        print(f"\nReguLens · Stage 10 C / E · {name}\n{label(config)}")
+        print(f"\nReguLens · bilingual-recovery / cross-reference · {name}\n{label(config)}")
         action = input("1 Agent LLM   2 Embedding / 索引   3 Dev Benchmark   4 自定义问题   0 退出\n> ").strip()
         try:
             if action == "0":

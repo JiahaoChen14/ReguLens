@@ -1,2 +1,5 @@
 evaluation/datasets/original_20260727.jsonl text eol=lf
 data/processed/snapshots/34dbf33dcef86e05cc3daaaff35906fde12a0a9f9bbaa25c83a4334d956e1090/* -text
+data/raw/en/**/*.xml -text
+evaluation/datasets/*.jsonl text eol=lf
+data/raw/en/original/original_eng.headers -text

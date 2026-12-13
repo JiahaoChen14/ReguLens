@@ -5,7 +5,8 @@ import json
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
-from contextlib import closing
+from contextlib import closing, contextmanager
+import os
 import httpx
 from xml.etree import ElementTree as ET
 
@@ -20,16 +21,29 @@ from regulens.retrieval_config import load_retrieval_config
 from regulens.retrieval_data import Corpus
 
 
+@contextmanager
+def temporary_key(value):
+    # patch.dict(os.environ) drops unrelated empty variables on Windows.
+    old = os.environ.get("DEEPSEEK_API_KEY")
+    try:
+        os.environ["DEEPSEEK_API_KEY"] = value
+        yield
+    finally:
+        if old is None:
+            os.environ.pop("DEEPSEEK_API_KEY", None)
+        else:
+            os.environ["DEEPSEEK_API_KEY"] = old
+
+
 class DeepSeekTests(unittest.TestCase):
     def test_key_precedence(self):
-        with TemporaryDirectory() as tmp, patch.object(baseline, "ROOT", Path(tmp)), patch.dict(
-                "os.environ", DEEPSEEK_API_KEY=""):
+        with TemporaryDirectory() as tmp, patch.object(baseline, "ROOT", Path(tmp)), temporary_key(""):
             self.assertEqual(baseline.deepseek_key(), "")
             Path(tmp, ".env.example").write_text("DEEPSEEK_API_KEY='example'", encoding="utf-8-sig")
-            self.assertEqual(baseline.deepseek_key(), "example")
+            self.assertEqual(baseline.deepseek_key(), "")
             Path(tmp, ".env").write_text("DEEPSEEK_API_KEY=local", encoding="utf8")
             self.assertEqual(baseline.deepseek_key(), "local")
-            with patch.dict("os.environ", DEEPSEEK_API_KEY="process"):
+            with temporary_key("process"):
                 self.assertEqual(baseline.deepseek_key(), "process")
 
     def test_json_and_auth(self):
@@ -48,15 +62,23 @@ class DeepSeekTests(unittest.TestCase):
             reply = model.complete("verify", "test", {}, EvidenceSupport)
             self.assertEqual((reply.input_tokens, reply.output_tokens), (20, 4))
 
-    def test_dev_only_and_missing_key(self):
-        with self.assertRaisesRegex(ValueError, "Dev only"):
-            baseline.capture(None, [SimpleNamespace(split="test")], None, {}, deepseek="deepseek-v4-pro")
+    def test_locked_pro_and_missing_key(self):
+        cases = [SimpleNamespace(split="test", question_id=k) for k in ("one", "two")]
+        with patch.object(baseline, "load_cases", return_value=cases):
+            with self.assertRaisesRegex(ValueError, "complete frozen split"):
+                baseline.capture(None, cases[:1], None, {}, deepseek="deepseek-v4-pro")
+            with patch.object(baseline, "stage10_c", side_effect=RuntimeError("accepted")):
+                with self.assertRaisesRegex(RuntimeError, "accepted"):
+                    baseline.capture(None, cases, None, {}, config=load_retrieval_config(), deepseek="deepseek-flash")
+            with patch.object(baseline, "stage10_c", side_effect=RuntimeError("accepted")):
+                with self.assertRaisesRegex(RuntimeError, "accepted"):
+                    baseline.capture(None, cases, None, {}, deepseek="deepseek-v4-pro")
         with self.assertRaisesRegex(ValueError, "DEEPSEEK_API_KEY"):
             baseline.ObservedModel("deepseek", baseline.DEEPSEEK_URL, "deepseek-v4-pro")
 
     def test_manifest_without_ollama(self):
         corpus = SimpleNamespace(path=Path("."))
-        with (TemporaryDirectory() as tmp, patch.dict("os.environ", DEEPSEEK_API_KEY="secret-value"),
+        with (TemporaryDirectory() as tmp, temporary_key("secret-value"),
               patch.object(baseline, "installed", side_effect=AssertionError),
               patch.object(baseline, "Retriever") as retriever, patch.object(baseline, "SnapshotEvidence"),
               patch.object(baseline, "ReguLensAgent"),

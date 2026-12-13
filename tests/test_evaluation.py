@@ -168,7 +168,7 @@ class Stage05Tests(unittest.TestCase):
         self.assertTrue(all(item["value"] == 1.0 for item in result["metrics"].values()))
 
     def test_historical_dev_replay_formal_path_without_models(self):
-        historical = Path("evaluation/runs/stage05_dev_smoke/observations.json")
+        historical = Path("experiments/runs/history/stage05_dev_smoke/observations.json")
         if not historical.is_file():
             self.skipTest("Stage 05 local archive is not distributed via Git")
         payload = historical.read_bytes()

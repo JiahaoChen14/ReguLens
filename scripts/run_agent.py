@@ -1,10 +1,6 @@
 """Run a bilingual ReguLens Stage 04 request and optionally save its full trace."""
 import argparse
 from pathlib import Path
-import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 
 from regulens.agent import open_agent
 from regulens.retrieval_data import write_json
@@ -13,7 +9,7 @@ from regulens.retrieval_data import write_json
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question")
-    parser.add_argument("--provider", choices=("ollama", "openai_compatible"))
+    parser.add_argument("--provider", choices=("ollama", "openai_compatible", "deepseek"))
     parser.add_argument("--trace", type=Path)
     args = parser.parse_args()
     with open_agent(provider=args.provider) as agent:

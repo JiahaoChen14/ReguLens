@@ -7,10 +7,8 @@ import json
 from math import floor, log2
 from pathlib import Path
 from statistics import mean
-import sys
 from time import perf_counter
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from regulens.external_benchmark import prepare, read_json
 from regulens.retrieval import MODES, Retriever
@@ -23,7 +21,7 @@ EXTERNAL = ROOT / "data/evaluation/external"
 ORIGINAL = EXTERNAL / "eu_ai_act_qa_original"
 BILINGUAL = EXTERNAL / "eu_ai_act_qa_bilingual"
 FIXTURES = ROOT / "tests/fixtures/external_benchmark"
-OUTPUT = ROOT / "docs/evaluations/stage_03_2_bilingual_results.json"
+OUTPUT = ROOT / "experiments/runs/history/stage03/bilingual.json"
 TRACKS = ("en", "zh")
 HIT_FIELDS = (
     "rank", "retrieval_score", "dense_rank", "dense_score", "bm25_rank", "bm25_score",

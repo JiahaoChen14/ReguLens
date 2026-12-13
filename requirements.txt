@@ -1,3 +1,2 @@
-# Stage 01 uses Python 3.11 standard library only.
-# Install PyTorch separately after checking the actual NVIDIA driver:
-# https://pytorch.org/get-started/locally/
+# Offline evaluation. Runtime versions and extras live in pyproject.toml.
+-e .[evaluation]

@@ -5,7 +5,6 @@ from pathlib import Path
 import sys
 from time import perf_counter
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from regulens.bm25 import BM25Index, build_bm25
 from regulens.dense import DenseIndex, Embedder, VectorStoreError, build_dense

@@ -27,7 +27,7 @@ class Embedder:
         try:
             transformers_version = version("transformers")
         except PackageNotFoundError as exc:
-            raise ModelInferenceError("Install requirements-stage03.txt in the regulens environment") from exc
+            raise ModelInferenceError("Install the retrieval extra in the regulens environment") from exc
         return {
             "name": self.config.name, "revision_sha256": model_revision(self.config.path, WEIGHTS),
             "max_length": self.config.max_length, "pooling": "cls", "l2_normalized": True,

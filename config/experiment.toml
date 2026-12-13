@@ -1,0 +1,4 @@
+[agent]
+top_k = 10
+max_rewrites = 2
+max_cross_depth = 2

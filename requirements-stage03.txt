@@ -1,4 +1,0 @@
-# Keep the existing CUDA build of PyTorch in the regulens Conda environment.
-qdrant-client==1.20.0
-transformers==5.27.0
-safetensors==0.8.0
