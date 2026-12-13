@@ -1,35 +1,92 @@
 # 在本地运行 ReguLens
 
-[首页与离线示例](../README.md) · [评测与回放](evaluations/README.md)
+[首页与离线校验](../README.md) · [评测与回放](evaluations/README.md)
 
-评测共用固定题集、Python 指标和语义量表。默认由 Codex 离线评审，也可显式运行 `regulens evaluate RUN --reviewer llm` 让指定模型评分。
+## 准备 Python 环境
 
-先完成首页的 Python 3.11 环境安装并运行 `regulens validate`。这一步校验题集和法规快照的对应关系。若只需按条款读取原文，可以直接跳到[读取法规快照](#读取法规快照)。
+在 Windows 11 上安装 [Git](https://git-scm.com/download/win) 和带有 `py` 启动器的 [Python 3.11.x](https://www.python.org/downloads/windows/)，打开 PowerShell。若已完成首页的离线校验，在原虚拟环境中从安装完整依赖开始。若只需按条款读取原文，完成离线校验后即可跳到[读取法规快照](#读取法规快照)。
 
-## 准备推理环境
+```powershell
+git clone https://github.com/JiahaoChen14/ReguLens.git
+Set-Location ReguLens
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python --version
+```
 
-以下命令在仓库根目录、已激活的虚拟环境中执行。保留源码目录结构，程序会从仓库读取配置、语料与提示文件。
+以下命令均在仓库根目录、已激活的虚拟环境中执行。`requirements.txt` 只启用 `evaluation` 扩展。完整 Agent 还需要 `retrieval` 和单独安装的 CUDA 版 PyTorch。
 
-1. 根据本机驱动安装支持 CUDA 的 [PyTorch](https://pytorch.org/get-started/locally/)，再安装检索依赖。确认最后一条命令输出 `True`。
+```powershell
+python -m pip install -e ".[retrieval,evaluation]"
+regulens validate
+nvidia-smi
+```
 
-   ```powershell
-   python -m pip install -e ".[retrieval,evaluation]"
-   python -c "import torch; print(torch.cuda.is_available())"
-   ```
+根据 NVIDIA 驱动支持的 CUDA 版本，在 [PyTorch 安装页](https://pytorch.org/get-started/locally/)选择 Windows、Pip、Python 和兼容的 CUDA 版本。以下以 CUDA 12.8 为例。若驱动不支持，请替换安装命令。确认最后一条命令输出 `True` 后再继续。
 
-2. 将完整模型目录放在下表所示位置，包括配置和分词器。可用环境变量指定其他目录。
+```powershell
+python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+python -c "import torch; print(torch.cuda.is_available())"
+```
 
-   | 模型 | 默认目录 | 路径变量 |
-   | --- | --- | --- |
-   | [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) | `models/bge-m3`，含 `pytorch_model.bin` | `REGULENS_EMBEDDING_PATH` |
-   | [BAAI/bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3) | `models/bge-reranker-v2-m3`，含 `model.safetensors` | `REGULENS_RERANKER_PATH` |
+## 下载检索模型
 
-3. 启动本地 Qdrant，默认地址为 `http://127.0.0.1:6333`。其他地址可通过 `REGULENS_QDRANT_URL` 指定。向量集合与本地 BM25 目录见[检索配置](../config/retrieval.toml)。
-4. 启动 Ollama。若服务尚未运行，在另一终端执行 `ollama serve`。用 `ollama list` 确认本地已有 `qwen3.5:9b-q4_K_M`，缺少时执行 `ollama pull qwen3.5:9b-q4_K_M`。用 `regulens models` 查看可用模型。
+使用 [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) 下载完整模型目录，保留配置和分词器文件，包括 `config.json`、`tokenizer.json` 和 `tokenizer_config.json`。
+
+```powershell
+python -m pip install huggingface_hub
+hf download BAAI/bge-m3 --local-dir models/bge-m3
+hf download BAAI/bge-reranker-v2-m3 --local-dir models/bge-reranker-v2-m3
+```
+
+| 模型 | 默认目录 | 路径变量 |
+| --- | --- | --- |
+| [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) | `models/bge-m3`，含 `pytorch_model.bin` | `REGULENS_EMBEDDING_PATH` |
+| [BAAI/bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3) | `models/bge-reranker-v2-m3`，含 `model.safetensors` | `REGULENS_RERANKER_PATH` |
+
+## 启动 Qdrant 和 Ollama
+
+安装并启动 [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/)，使用 Linux 容器。首次运行以下命令，将 [Qdrant](https://qdrant.tech/documentation/quickstart/) 的 6333 端口映射到本机回环地址，用命名卷持久化向量数据。
+
+```powershell
+docker volume create regulens-qdrant-data
+docker run -d --name regulens-qdrant -p 127.0.0.1:6333:6333 -v regulens-qdrant-data:/qdrant/storage qdrant/qdrant
+Invoke-RestMethod http://127.0.0.1:6333/collections
+```
+
+响应中的 `status` 应为 `ok`，首次建索引前集合可以为空。容器停止后用 `docker start regulens-qdrant` 重新启动。
+
+安装并打开 [Ollama for Windows](https://ollama.com/download/windows)。若服务未运行，在另一终端执行 `ollama serve` 并保持窗口打开。回到原终端检查服务并下载默认模型。
+
+```powershell
+Invoke-RestMethod http://localhost:11434/api/tags
+ollama pull qwen3.5:9b-q4_K_M
+ollama list
+regulens models
+```
+
+确认 `ollama list` 列出该模型。`regulens models` 查看 ReguLens 当前连接的 Ollama 服务中的本地模型。
+
+## 配置服务和路径
+
+若仓库根目录尚无 `.env`，从[配置示例](../.env.example)创建。进程环境变量优先于 `.env`。
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+默认使用本机 Ollama，无需 API Key。可修改 `OLLAMA_BASE_URL` 和 `OLLAMA_MODEL`。Qdrant 地址由 `REGULENS_QDRANT_URL` 指定。模型目录与上表不同时，修改对应路径变量。相对路径从仓库根目录解析。
+
+使用外部模型时，在 `.env` 中填写[对应 Provider](../config/settings.toml) 的变量，并在下方的 `regulens check` 和 `regulens ask` 命令中都加上对应参数。仅填写变量不会切换默认 Provider。
+
+| 命令参数 | 配置变量 |
+| --- | --- |
+| `--provider openai_compatible` | `OPENAI_BASE_URL`、`OPENAI_MODEL`，按服务要求填写 `OPENAI_API_KEY` |
+| `--provider deepseek` | `DEEPSEEK_BASE_URL` 保持官方地址，填写 `DEEPSEEK_MODEL` 和 `DEEPSEEK_API_KEY` |
 
 ## 构建并检查双索引
 
-首次使用时分别构建原子索引和结构索引。若已有索引，先执行下方两条 `verify` 命令。需要保留旧索引时，为新索引同时指定新的 `REGULENS_QDRANT_COLLECTION` 和 `REGULENS_INDEX_DIR`。
+首次使用时先构建 Atomic Index，再构建 Structural Index。两个索引都验证通过后，检查模型和索引配置，最后提问。若已有索引，先执行下方两条 `verify` 命令。需要保留旧索引时，为新索引同时指定新的 `REGULENS_QDRANT_COLLECTION` 和 `REGULENS_INDEX_DIR`。
 
 ```powershell
 python scripts/retrieval.py build
@@ -40,7 +97,7 @@ regulens check
 regulens ask "What records must providers of high-risk AI systems keep?"
 ```
 
-默认完整 Agent 使用 `bilingual-recovery` 和 `cross-reference`。该组合启用双语查询规划、结构检索和证据补检，检索语料始终为英文。[工作流配置](../src/regulens/workflow.py)限制改写次数、跨引用深度和生成重试次数。若要排查召回问题，可用 `python scripts/retrieval.py search "quality management system"` 单独查看检索结果。
+[基础检索配置](../config/retrieval.toml)中 `structural.enabled` 和 `evidence.recovery` 均为 `false`。完整 Agent 默认使用 `bilingual-recovery` Profile，启用双语查询规划、结构检索和证据补检，并采用 `cross-reference` 策略。检索语料始终为英文。[工作流配置](../src/regulens/workflow.py)限制改写次数、跨引用深度和生成重试次数。若要排查召回问题，可用 `python scripts/retrieval.py search "quality management system"` 单独查看检索结果。
 
 ## 读取法规快照
 
@@ -63,7 +120,7 @@ recitals = query(db, celex="32024R1689")
 
 默认配置使用本机服务。问题、模型输入、回答、执行轨迹和评审可能包含敏感内容，统一留在 Git 忽略的 `experiments/` 下。自定义问答写入 `experiments/runs/custom/`。不要强制添加该目录或将其打包发布。
 
-本地模型和端点可在仓库根目录的 `.env` 中设置，变量名见 [配置示例](../.env.example)。密钥只放在本机环境或 `.env` 中。使用远端模型服务会将问题、证据和节点输入发送到所选端点，Git 忽略规则无法阻止这类传输。
+密钥只放在本机环境或 `.env` 中。使用远端模型服务会将问题、证据和节点输入发送到所选端点，Git 忽略规则无法阻止这类传输。
 
 ## 开发检查
 
