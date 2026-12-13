@@ -202,7 +202,7 @@ def main():
         "policy": protocol, "dataset": manifest, "counts": counts,
         "input_sha256": {file.name: hash_file(file) for file in (
             *sorted(FIXTURES.glob("*.json")), BILINGUAL / "questions.json",
-            BILINGUAL / "gold_mapping.json", ROOT / "tests/fixtures/stage_03_questions.json",
+            BILINGUAL / "gold_mapping.json", ROOT / "tests/fixtures/retrieval_benchmark_questions.json",
         )},
         "versions": {package: version(package) for package in ("qdrant-client", "torch", "transformers", "safetensors")},
         "qdrant": qdrant, "dense_manifest": dense_manifest, "model_revisions": revisions,

@@ -129,5 +129,6 @@ recitals = query(db, celex="32024R1689")
 ```powershell
 regulens validate
 python scripts/check_links.py
-python -m unittest discover -s tests -v
+# 测试脚本仅保存在本机，有 tests/local/ 时执行以下命令。
+python -m unittest discover -s tests/local -v
 ```

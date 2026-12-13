@@ -17,4 +17,3 @@ jobs:
       - run: python scripts/check_links.py
       - if: hashFiles('experiments/archive/packs.json') != ''
         run: python scripts/verify_archive.py --replay
-      - run: python -m unittest discover -s tests -v

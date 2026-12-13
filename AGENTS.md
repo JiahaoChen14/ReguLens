@@ -13,7 +13,7 @@ ReguLens 的活动项目范围为 **English-only EU AI Act Legal Research Agent*
 - 以 `02024R1689-20260727`（英文 `001.001`）为主语料。用 `32024R1689` 的 180 条英文 Recitals 作为独立补充资料。
 - 从 `regulens.knowledge.db_path()` 或 `active_snapshot()` 解析 `data/processed/current.json` 指向的快照。批量操作固定解析后的路径。
 - 德语解析、德英对齐、德语检索和混合语言检索属于历史实现。保留源文件、历史快照和数据库记录。遵循当前英文范围开发，暂不扩充 GDPR 或其他法规。
-- 修改构建逻辑后，运行 `python scripts/build_knowledge.py` 生成并验证快照，再运行 `python -m unittest discover -s tests -v`。保留源文及可追溯定位。对真实歧义或缺少外部目标的引用保留相应解析状态。
+- 修改构建逻辑后，运行 `python scripts/build_knowledge.py` 生成并验证快照，若本机有 `tests/local/`，再运行 `python -m unittest discover -s tests/local -v`。保留源文及可追溯定位。对真实歧义或缺少外部目标的引用保留相应解析状态。
 - [英文知识库](docs/guide.md#读取法规快照)说明当前数据契约与读取入口。运行、评审、日志及历史交接统一保存在本机 `experiments/`，不纳入版本控制。
 
 评测统一遵循 [完整 Agent 评测](docs/evaluations/README.md)。Stage 10 C 为主评路径，保留已有实验的评分记录。候选数据不得直接作为正式 Gold，禁止用 Locked Test 调参或覆盖冻结输入。

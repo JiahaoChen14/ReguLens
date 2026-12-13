@@ -46,7 +46,7 @@ APPLY_PATCH.txt
 build/
 dist/
 
-# Machine-local experiments, raw outputs, one-off scripts and scratch tests.
+# Machine-local experiments, raw outputs, one-off scripts and local regression tests.
 /experiments/
 /evaluation/annotation/
 /evaluation/audits/
